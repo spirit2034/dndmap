@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Атлас Материального мира</title>
+<style>
+:root{--paper:#f1ead6;--ink:#3b2f22;--panel:#fbf6e8;--line:#cdbf9c;--gold:#c8902a;--acc:#7b4b2a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:Georgia,'Times New Roman',serif;color:var(--ink);background:var(--paper);overflow:hidden}
+body{display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:8px 16px;background:#3b2f22;color:#f4ecd4;flex:0 0 auto}
+header h1{margin:0;font-size:20px;letter-spacing:2px;font-weight:700}
+header .sub{font-size:12px;opacity:.75;flex:1}
+button{font-family:inherit;cursor:pointer}
+.btn{background:#f4ecd4;color:#3b2f22;border:1px solid #b79c63;border-radius:6px;padding:6px 10px;font-size:13px}
+.btn:hover{background:#fff8e0}
+.btn.on{background:var(--gold);color:#fff;border-color:#8a5f12}
+.btn.big{background:var(--acc);color:#fff;border-color:#4d2c14;padding:10px 14px;font-size:15px;width:100%;margin-top:10px}
+.btn.big:hover{background:#8f5a33}
+#tb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 12px;background:#e6dcc0;border-bottom:1px solid var(--line);font-size:13px;flex:0 0 auto}
+#tb select{font-family:inherit;font-size:13px;padding:5px;border:1px solid #b79c63;border-radius:5px;background:#fffaf0;max-width:170px}
+#rres{flex:1 1 100%;font-size:14px;line-height:1.45;background:#fff6d6;border:1px solid #c8902a;border-radius:6px;padding:6px 10px}.chip{background:#fffaf0;border:1px solid #b79c63;border-radius:16px;padding:4px 10px;cursor:pointer;font-size:13px}.chip.set{background:#ffe9a8}.rw{display:flex;gap:4px}.rw .grow{flex:1}.lst .rw button.mini{flex:0 0 36px;text-align:center;padding:0;font-weight:700}.zl{display:none}#world.zoomed .zl{display:inline}.phb.scene{padding:0;min-height:0;background:none}
+#rres:empty{display:none}
+main{flex:1;display:flex;min-height:0}
+#mapwrap{flex:1;position:relative;min-width:0;background:#a9cbd0}
+svg.map{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+#inner{display:none}
+.ctry{cursor:pointer;transition:filter .15s}
+.ctry:hover{filter:brightness(1.1)}
+#hl{pointer-events:none}
+.decor{pointer-events:none}
+text{font-family:Georgia,'Times New Roman',serif}
+.cn{font-size:19px;font-weight:700;letter-spacing:4px;fill:#3b2f22;stroke:#f4ecd4;stroke-width:3.5;paint-order:stroke;text-anchor:middle;text-transform:uppercase;opacity:.92}
+.ct{font-size:9.5px;fill:#2f261c;stroke:#f6efd9;stroke-width:2.6;paint-order:stroke}
+.cc{font-size:11.5px;font-weight:700;fill:#2f261c;stroke:#f6efd9;stroke-width:3;paint-order:stroke}
+.sea{font-size:15px;font-style:italic;fill:#34626d;letter-spacing:3px;text-anchor:middle;stroke:rgba(220,238,238,.6);stroke-width:2.5;paint-order:stroke}
+.geo{font-size:11px;font-style:italic;fill:#4e3f2d;letter-spacing:1.5px;text-anchor:middle;stroke:rgba(244,236,212,.7);stroke-width:2.5;paint-order:stroke}
+.rv{font-size:8.5px;font-style:italic;fill:#2d6577}
+.rg{font-size:13px;letter-spacing:4px;text-transform:uppercase;text-anchor:middle;font-style:italic;opacity:.55;font-weight:700}
+.itl{font-size:20px;font-weight:700;letter-spacing:3px}
+.ipl{font-size:11px;stroke-width:3;paint-order:stroke}
+.pin{cursor:pointer}
+.pin .ring{fill:none;stroke:none}
+.pin.sel .ring{stroke:#e0a020;stroke-width:3.5}
+.pin:hover .mk{transform-box:fill-box;transform-origin:center;transform:scale(1.25)}
+.rt{fill:none;stroke:#b5361a;stroke-width:4.5;stroke-dasharray:9 6;stroke-linecap:round;stroke-linejoin:round;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-30}}
+.zb{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}
+.zb button{width:36px;height:36px;font-size:20px;border-radius:8px;border:1px solid #8a7447;background:rgba(251,246,232,.95)}
+#bBack{position:absolute;left:12px;top:12px;display:none;padding:9px 14px;font-size:14px;z-index:3;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#legend{position:absolute;left:12px;bottom:12px;background:rgba(251,246,232,.95);border:1px solid #b79c63;border-radius:8px;padding:8px 12px;font-size:12px;line-height:1.7;max-width:230px;display:none;z-index:2}
+#legend b{display:block;margin-bottom:2px;letter-spacing:1px}
+#panel{width:390px;flex:0 0 390px;background:var(--panel);border-left:2px solid #b79c63;overflow:auto;padding:14px 16px 24px}
+#panel h2{margin:8px 0 2px;font-size:25px}
+#panel h3{margin:14px 0 4px;font-size:14px;letter-spacing:1px;text-transform:uppercase;color:#7b5a2f}
+#panel p{margin:6px 0;line-height:1.5;font-size:14.5px}
+#panel ul{margin:4px 0;padding-left:18px;font-size:14px;line-height:1.5}
+.cap{font-style:italic;color:#6b5330}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.tag{background:#e6d9b3;border:1px solid #c4ae74;border-radius:20px;padding:2px 10px;font-size:12px}
+.ph{margin:0}
+.phb{background:linear-gradient(135deg,#c9d6c0,#a9bdb3);min-height:160px;display:flex;align-items:center;justify-content:center;border-radius:8px;overflow:hidden;font-size:13px;text-align:center;padding:8px;color:#4c5b50}
+.phb img{width:100%;max-height:230px;object-fit:cover;display:block}
+.ph figcaption{font-size:11.5px;color:#6b5a40;margin-top:4px;line-height:1.35}
+.ph a,#panel a{color:#7b3d12}
+.lst{display:flex;flex-direction:column;gap:5px}
+.lst button{text-align:left;background:#f3e9c9;border:1px solid #c4ae74;border-radius:6px;padding:7px 10px;font-size:14px}
+.lst button:hover,.lst button.sel{background:#ead59a}
+.lst small{display:block;color:#7b6a4a;font-size:11.5px}
+.badge{display:inline-block;background:var(--acc);color:#fff;border-radius:4px;padding:1px 8px;font-size:12px;margin-bottom:4px}
+.pcard{background:#fffaf0;border:1px solid #c4ae74;border-radius:10px;padding:10px 12px;margin:10px 0}
+@media (max-width:820px){
+ header h1{font-size:16px;letter-spacing:1px}header .sub{display:none}
+ main{flex-direction:column}
+ #panel{width:100%;flex:0 0 42%;border-left:0;border-top:2px solid #b79c63;padding:10px 12px 18px}
+ #tb select{max-width:120px}
+ #legend{max-width:180px;font-size:11px}
+}
+</style>
+</head>
+<body>
+<header><h1>АТЛАС МАТЕРИАЛЬНОГО МИРА</h1><span class="sub">Интерактивный географический справочник · девять государств</span><button class="btn" id="bLegend">Легенда</button></header>
+<div id="tb">
+ <span class="chip" id="cFrom"></span><button class="btn" id="bSwap" title="Поменять местами">⇄</button><span class="chip" id="cTo"></span>
+ <button class="btn" id="bPick">Выбор кликами: выкл</button>
+ <button class="btn" id="bClr">Сбросить</button>
+ <div id="rres"></div>
+</div>
+<main>
+ <div id="mapwrap">
+  <svg id="world" class="map" viewBox="0 0 1000 700" xmlns="http://www.w3.org/2000/svg"></svg>
+  <svg id="inner" class="map" viewBox="0 0 800 560" xmlns="http://www.w3.org/2000/svg"></svg>
+  <button class="btn" id="bBack">← Назад к большой карте</button>
+  <div class="zb"><button id="zIn" title="Приблизить">+</button><button id="zOut" title="Отдалить">−</button><button id="zRs" title="Сбросить вид" style="font-size:16px">⟲</button></div>
+  <div id="legend"></div>
+ </div>
+ <aside id="panel"></aside>
+</main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const KM=3; // 1 единица большой карты ≈ 3 условных км
+/* ---------- утилиты ---------- */
+function rng(seed){let s=seed>>>0;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}}
+function hash(str){let h=2166136261;for(const c of str){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+const f1=n=>(Math.round(n*10)/10);
+const ringPath=r=>'M'+r.map(p=>f1(p[0])+','+f1(p[1])).join('L')+'Z';
+function pip(p,r){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+const inside=(p,rings)=>rings.some(r=>pip(p,r));
+const cent=r=>[r.reduce((s,p)=>s+p[0],0)/r.length,r.reduce((s,p)=>s+p[1],0)/r.length];
+function bboxOf(rings){let a=1e9,b=1e9,c=-1e9,d=-1e9;rings.forEach(r=>r.forEach(p=>{a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1])}));return[a,b,c,d]}
+function chaikin(r,it){let p=r;for(let k=0;k<it;k++){const n=[];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];n.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75])}p=n}return p}
+function scatter(n,rings,rnd,min,avoid,out,bb){const res=[];bb=bb||bboxOf(rings);let t=0;while(res.length<n&&t<n*60){t++;const p=[bb[0]+rnd()*(bb[2]-bb[0]),bb[1]+rnd()*(bb[3]-bb[1])];if(inside(p,rings)===!!out)continue;if(avoid.some(a=>Math.hypot(a[0]-p[0],a[1]-p[1])<Math.max(min,16)))continue;if(res.some(a=>Math.hypot(a[0]-p[0],a[1]-p[1])<min))continue;res.push(p)}return res}
+function smooth(pts){let d='M'+pts[0];for(let i=1;i<pts.length-1;i++){const m=[(pts[i][0]+pts[i+1][0])/2,(pts[i][1]+pts[i+1][1])/2];d+=' Q'+pts[i]+' '+m}return d+' L'+pts[pts.length-1]}
+function dijk(n,edges,s,t){const d=Array(n).fill(1e18),pv=Array(n).fill(-1),done=Array(n).fill(false);d[s]=0;for(let k=0;k<n;k++){let u=-1;for(let i=0;i<n;i++)if(!done[i]&&(u<0||d[i]<d[u]))u=i;if(u<0||d[u]>=1e17)break;done[u]=true;edges.forEach(e=>{const o=e.a===u?e.b:e.b===u?e.a:-1;if(o>=0&&d[u]+e.w<d[o]){d[o]=d[u]+e.w;pv[o]=u}})}if(d[t]>=1e17)return null;const p=[];for(let v=t;v>=0;v=pv[v])p.push(v);return p.reverse()}
+/* ---------- геометрия мира ---------- */
+const V={A:[90,150],B:[200,95],C:[330,120],D:[450,85],E:[560,125],F:[660,90],G:[740,130],H:[830,85],I:[915,140],
+A2:[70,225],J:[80,300],K:[200,280],L:[335,300],M:[450,285],N:[560,300],O:[650,280],P:[740,300],Q:[915,300],
+Q2:[925,400],R:[920,470],S:[850,530],T:[740,510],U:[670,545],W:[440,545],X:[335,510],Y:[200,540],Z:[90,500],J2:[70,400],
+B1:[565,410],B2:[510,470],B3:[625,475]};
+const RID={valden:['A','B','C','L','K','J','A2'],serena:['C','D','E','N','M','L'],meridia:['E','F','G','P','O','N'],brum:['G','H','I','Q','P'],
+durn:['P','Q','Q2','R','S','T'],eiri:['N','O','P','T','U','B3','B1'],synder:['L','M','N','B1','B2','W','X'],tal:['J','K','L','X','Y','Z','J2']};
+const used={};Object.values(RID).forEach(ids=>ids.forEach((id,i)=>{const k=[id,ids[(i+1)%ids.length]].sort().join('|');used[k]=(used[k]||0)+1}));
+function mdisp(P,Q,amp,depth,r){let pts=[P,Q];for(let d=0;d<depth;d++){const n=[];for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,o=(r()-.5)*L*amp;n.push(a,[(a[0]+b[0])/2-dy/L*o,(a[1]+b[1])/2+dx/L*o])}n.push(pts[pts.length-1]);pts=n}return pts}
+function edgePts(a,b){const asc=a<b,p=asc?a:b,q=asc?b:a,k=p+'|'+q;const pts=mdisp(V[p],V[q],used[k]>1?.22:.4,5,rng(hash(k)));return asc?pts:pts.slice().reverse()}
+function ringFrom(ids){const out=[];ids.forEach((id,i)=>{out.push(...edgePts(id,ids[(i+1)%ids.length]).slice(0,-1))});return out}
+function blob(cx,cy,rx,ry,seed){const r=rng(seed),n=18,pts=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2,k=.78+r()*.44;pts.push([cx+Math.cos(a)*rx*k,cy+Math.sin(a)*ry*k])}return pts}
+const ISL=[[330,602,28,16],[400,632,22,14],[472,590,34,18],[545,628,24,15],[612,600,30,17],[685,636,22,13],[265,640,18,11]];
+const DECOR=[[150,600,16,10],[100,652,12,8],[800,612,20,11],[790,48,28,11],[850,60,16,8],[745,44,12,7],[250,48,20,10],[660,45,16,8]];
+/* ---------- данные ---------- */
+const C=[
+{id:'valden',name:'Вальден',capital:'Каменный двор',land:'#bdb89e',wland:'#b8b399',theme:'valden',bg:'#ebe3cb',
+ desc:'Государство старых крепостей, горных дорог и каменного ремесла. Известно каменоломнями, мостами, укреплениями и торговыми перевалами.',
+ idea:'Власть мастеров: страна живёт тем, что строит из камня и держит перевалы.',
+ feat:['Совет городских мастеров правит из крепости-столицы','Каменные мосты и укреплённые перевалы','Каменоломни и штольни — основа ремесла'],
+ tags:['крепости','горы','камень','перевалы'],photo:{t:'Hohensalzburg_Fortress',n:'Крепость Хоэнзальцбург, Австрия'},
+ regions:['Каменная марка','Перевальный край','Штольневые земли'],legend:['▲ горы','▭ каменоломня','♜ крепость','┅ горная дорога'],
+ cities:[
+ {n:'Каменный двор',type:'Столица-крепость',x:190,y:190,d:'Столица-крепость, где заседает совет городских мастеров.',f:['Совет мастеров','Многоярусные стены','Мастерские камнерезов'],ph:{t:'Carcassonne',n:'Каркасон, Франция'}},
+ {n:'Перевальный рынок',type:'Торговый город',x:270,y:245,d:'Торговый город на пересечении горных дорог.',f:['Караванные дворы','Мытные ворота','Ярмарки каждую луну'],ph:{t:'Great_St_Bernard_Pass',n:'Перевал Большой Сен-Бернар'}},
+ {n:'Старые штольни',type:'Горняцкое поселение',x:125,y:250,d:'Поселение вокруг старых и действующих выработок.',f:['Действующие шахты','Заброшенные выработки','Каменные подъёмники'],ph:{t:'Rammelsberg',n:'Рудник Раммельсберг, Германия'}},{n:'Серая застава',type:'Пограничная крепость',x:300,y:170,d:'Крепость у входа в перевал; здесь проверяют караваны.',f:['Сторожевые башни','Мытная палата']},{n:'Мостовая слобода',type:'Город мостостроителей',x:200,y:255,d:'Слобода, где мастера возводят каменные мосты для всей страны.',f:['Арочные мастерские','Склады блоков']}],
+ extras:[{n:'Перевал Ветров',type:'Горный перевал',x:240,y:150,d:'Узкий проход, который держат укреплённые заставы.'},{n:'Каменоломни Серого Кряжа',type:'Каменоломня',x:150,y:160,d:'Отсюда везут блоки для мостов и стен.'}]},
+{id:'serena',name:'Серена',capital:'Лагуна',land:'#cdd7b2',wland:'#c7d2ac',theme:'serena',bg:'#b6d3d6',sea:1,
+ desc:'Государство каналов, островных кварталов и кораблестроения. Города стоят на островах, каналах и дамбах. Богатство страны держится на навигации, верфях и морской торговле.',
+ idea:'Вода — главная дорога: кто строит корабли и мосты, тот и богат.',
+ feat:['Города на островах, соединённых мостами','Крупнейшие верфи мира','Контроль входа в залив'],
+ tags:['каналы','острова','верфи','торговля'],photo:{t:'Venice',n:'Венеция, Италия'},
+ regions:['Лагунные острова','Верфные берега','Дамбовые земли'],legend:['≈ каналы','═ мосты','⚓ причалы и верфи','⛵ корабли'],
+ cities:[
+ {n:'Лагуна',type:'Столица на островах',x:440,y:190,d:'Столица на цепи островов, соединённых мостами и каналами.',f:['Сотни мостов','Кварталы на воде','Совет навигаторов'],ph:{t:'Venice',n:'Венеция, Италия'}},
+ {n:'Верфь Трёх Мачт',type:'Центр кораблестроения',x:390,y:140,d:'Крупнейший центр кораблестроения и морских мастерских.',f:['Сухие доки','Школа корабелов','Канатные мастерские'],ph:{t:'Venetian_Arsenal',n:'Венецианский арсенал, Италия'}},
+ {n:'Маячный мыс',type:'Портовый город',x:525,y:160,d:'Портовый город, контролирующий вход в залив.',f:['Береговой маяк','Сторожевой флот','Лоцманская гильдия'],ph:{t:'Lanterna_of_Genoa',n:'Маяк Лантерна, Генуя'}},{n:'Дамбовый посад',type:'Город на дамбе',x:500,y:215,d:'Город на длинной дамбе, следящий за уровнем воды.',f:['Шлюзы','Водомерные башни']},{n:'Рыбачья коса',type:'Рыбацкий посёлок',x:350,y:175,d:'Узкая коса с причалами рыбаков и коптильнями.',f:['Коптильни','Сети на мачтах']}],
+ extras:[{n:'Дамба Серой Воды',type:'Дамба',x:475,y:245,d:'Длинная дамба, отделяющая лагуну от открытого моря.'},{n:'Остров Мостов',type:'Островной квартал',x:360,y:215,d:'Остров, где сходятся семь мостов.'}]},
+{id:'meridia',name:'Меридия',capital:'Паровой двор',land:'#d6bf97',wland:'#d0b98f',theme:'meridia',bg:'#e9dfc6',
+ desc:'Промышленное государство с магической механикой. Магические принципы применяются в механике, транспорте и городском хозяйстве. Страна известна инженерными школами, фабриками и мастерскими.',
+ idea:'Магия как инженерия: чары служат станкам, поездам и городским службам.',
+ feat:['Инженерные палаты и испытательные площадки','Магические паровые дороги','Фабрики и литейные'],
+ tags:['механика','фабрики','инженеры','рельсы'],photo:{t:'Ironbridge_Gorge',n:'Ущелье Айронбридж, Англия'},
+ regions:['Паровая долина','Медное побережье','Шестерённый округ'],legend:['▮ фабрика','⚙ механизм','═ железная дорога','▦ городские кварталы'],
+ cities:[
+ {n:'Паровой двор',type:'Столица',x:650,y:190,d:'Столица с инженерными палатами и испытательными площадками.',f:['Инженерные палаты','Испытательные площадки','Паровой вокзал'],ph:{t:'Ironbridge_Gorge',n:'Ущелье Айронбридж, Англия'}},
+ {n:'Медный причал',type:'Промышленный порт',x:600,y:140,d:'Промышленный порт.',f:['Краны и склады','Медные доки','Угольные баржи'],ph:{t:'Port_of_Rotterdam',n:'Порт Роттердама'}},
+ {n:'Шестерённый квартал',type:'Город мастерских',x:690,y:250,d:'Город мастерских, литейных и механических лавок.',f:['Литейные','Механические лавки','Школа часовщиков'],ph:{t:'Völklingen_Ironworks',n:'Металлургический завод Фёлклинген'}},{n:'Угольный узел',type:'Железнодорожный узел',x:585,y:265,d:'Узел, где сходятся рельсы и поставки топлива.',f:['Паровозное депо','Угольные склады']},{n:'Часовой холм',type:'Город механиков',x:700,y:205,d:'Холм с башенными часами и школой чародеев-механиков.',f:['Башенные часы','Школа механиков']}],
+ extras:[{n:'Испытательные поля',type:'Полигон',x:620,y:230,d:'Открытые поля, где проверяют новые механизмы.'},{n:'Башня Резонанса',type:'Магическая башня',x:700,y:160,d:'Башня, питающая магией городские машины.'}]},
+{id:'brum',name:'Брум',capital:'Туманный порт',land:'#bccab6',wland:'#b7c5b2',theme:'brum',bg:'#b0cdd2',sea:1,
+ desc:'Прибрежное государство маяков, скалистых берегов и морских наблюдателей. Его влияние держится на флоте, контроле проливов, погодных станциях и морской торговле.',
+ idea:'Тот, кто видит море раньше других, управляет им.',
+ feat:['Цепь маяков вдоль опасных берегов','Погодные станции и наблюдатели','Флот, контролирующий проливы'],
+ tags:['маяки','скалы','флот','проливы'],photo:{t:'Cliffs_of_Moher',n:'Утёсы Мохер, Ирландия'},
+ regions:['Туманный берег','Маячная гряда','Соляная бухта'],legend:['🗼 маяк','◭ скалы у берега','≈ прибой','⛵ корабли'],
+ cities:[
+ {n:'Туманный порт',type:'Столица-порт',x:830,y:170,d:'Столица и место сосредоточения флота.',f:['Главная флотская гавань','Адмиралтейство','Туманные сирены'],ph:{t:'Bergen',n:'Берген, Норвегия'}},
+ {n:'Северный маяк',type:'Поселение смотрителей',x:800,y:112,d:'Поселение смотрителей на опасном морском выступе.',f:['Огонь маяка','Дома смотрителей','Штормовые убежища'],ph:{t:'Neist_Point',n:'Мыс Нейст, Шотландия'}},
+ {n:'Соляные причалы',type:'Рыбацкий порт',x:880,y:250,d:'Город рыбаков, солеваров и торговцев припасами.',f:['Соляные варницы','Рыбацкие артели','Склады припасов'],ph:{t:'Lofoten',n:'Лофотенские острова, Норвегия'}},{n:'Скальная бухта',type:'Бухта-убежище',x:760,y:170,d:'Укрытая бухта для кораблей, пережидающих шторм.',f:['Закрытая гавань','Ремонтные доки']},{n:'Туманный брод',type:'Погодная застава',x:820,y:265,d:'Поселение наблюдателей за туманами и приливами.',f:['Туманные сирены','Журналы погоды']}],
+ extras:[{n:'Маячная гряда',type:'Скалы',x:775,y:215,d:'Каменная гряда, на которой стоят сигнальные огни.'},{n:'Погодная станция «Шторм»',type:'Станция наблюдателей',x:870,y:130,d:'Здесь предсказывают бури для всего флота.'}]},
+{id:'tal',name:'Таль',capital:'Зелёный уступ',land:'#aec794',wland:'#a6bf8c',theme:'tal',bg:'#e5e8cb',
+ desc:'Лесное государство древних рощ и чайных террас. Его экономика опирается на редкие растения, древесину и знания о местной флоре. Города приспосабливаются к лесному ландшафту.',
+ idea:'Знание леса ценнее золота: каждый сорт и каждая роща на счету.',
+ feat:['Города на террасах и среди деревьев','Редкие чайные сорта','Древесина и ботанические знания'],
+ tags:['леса','чай','рощи','террасы'],photo:{t:'Białowieża_Forest',n:'Беловежская пуща, Польша/Беларусь'},
+ regions:['Старолесье','Чайные склоны','Корневые земли'],legend:['▲ хвойный лес','◎ чайные террасы','≈ река','◐ озеро'],
+ cities:[
+ {n:'Зелёный уступ',type:'Столица на террасах',x:200,y:400,d:'Столица на лесных террасах.',f:['Ярусы-террасы','Совет садовников','Древесные мосты'],ph:{t:'Hallerbos',n:'Лес Халлербос, Бельгия'}},
+ {n:'Чайные ступени',type:'Город садовников',x:260,y:350,d:'Город садовников и торговцев редкими сортами.',f:['Чайные террасы','Аукцион редких сортов','Сушильные дворы'],ph:{t:'Munnar',n:'Муннар, Индия'}},
+ {n:'Корневой тракт',type:'Лесное поселение',x:150,y:455,d:'Поселение у старого лесного маршрута.',f:['Старый тракт','Дома между корнями','Лесные проводники'],ph:{t:'Black_Forest',n:'Шварцвальд, Германия'}},{n:'Дуплистый посад',type:'Поселение в кронах',x:240,y:455,d:'Дома, вплетённые в стволы великих деревьев.',f:['Подвесные мостки','Лампы-светляки']},{n:'Ветвистый брод',type:'Лесная пристань',x:115,y:420,d:'Селение у лесной реки, где сплавляют древесину.',f:['Лесопильни','Плоты']}],
+ extras:[{n:'Старая Роща',type:'Древняя роща',x:120,y:370,d:'Самые старые деревья страны; рубка запрещена.'},{n:'Озеро Росы',type:'Озеро',x:180,y:335,d:'Тихое озеро среди туманных холмов.'}]},
+{id:'synder',name:'Синдер',capital:'Жар-град',land:'#d6aa86',wland:'#cfa27d',theme:'synder',bg:'#ecdcc6',
+ desc:'Государство вулканических земель и геотермальной энергии. Жители используют тепло земли, строят рядом с лавовыми разломами и производят жаростойкое стекло и керамику.',
+ idea:'Тепло земли — бесплатная энергия для тех, кто не боится огня.',
+ feat:['Геотермальные источники греют города','Жаростойкое стекло и керамика','Дома рядом с лавовыми разломами'],
+ tags:['вулканы','геотермия','стекло','лава'],photo:{t:'Blue_Lagoon_(Iceland)',n:'Голубая лагуна, Исландия'},
+ regions:['Гейзерная долина','Стекольные кряжи','Красные кромки'],legend:['▲ вулкан','▓ лавовое поле','♨ горячий источник','╱ разлом'],
+ cities:[
+ {n:'Жар-град',type:'Столица',x:450,y:400,d:'Столица у геотермальных источников.',f:['Тёплые улицы','Паровые трубы','Совет теплоделов'],ph:{t:'Geysir',n:'Гейсир, Исландия'}},
+ {n:'Стекольный кряж',type:'Город мастерских',x:380,y:350,d:'Город печей и мастерских жаростойкого стекла.',f:['Стеклодувные печи','Керамические мастерские','Склады песка'],ph:{t:'Murano',n:'Мурано, Италия'}},
+ {n:'Красная кромка',type:'Поселение у лавы',x:420,y:480,d:'Поселение у застывших лавовых потоков.',f:['Дома на базальте','Следы потоков','Сборщики вулканического стекла'],ph:{t:'Krafla',n:'Кафла, Исландия'}},{n:'Пепельная пристань',type:'Порт на тёплом озере',x:500,y:420,d:'Порт, откуда вывозят стекло и керамику.',f:['Склады керамики','Паровые баржи']},{n:'Кратерный посад',type:'Поселение на склоне',x:350,y:400,d:'Селение у края потухшего кратера.',f:['Тёплые мостовые','Смотровая площадка']}],
+ extras:[{n:'Вулкан Рдяный',type:'Вулкан',x:365,y:455,d:'Действующий вулкан; его дым виден из всех городов.'},{n:'Долина Гейзеров',type:'Горячие источники',x:500,y:360,d:'Сотни источников, дающих тепло и пар.'}]},
+{id:'eiri',name:'Эйри',capital:'Высокий двор',land:'#d7ddcc',wland:'#c6cdb9',theme:'eiri',bg:'#cfe2ec',
+ desc:'Союз горных плато и парящих островов. Города связаны воздушными переправами, канатными дорогами и мостами. Власть распределена между независимыми городами-советами.',
+ idea:'Каждый город сам себе хозяин, а небо связывает всех.',
+ feat:['Воздушные переправы и канатные дороги','Парящие острова','Союз городов-советов'],
+ tags:['плато','небо','канатки','союз'],photo:{t:'Zhangjiajie_National_Forest_Park',n:'Парк Чжанцзяцзе, Китай'},
+ regions:['Высокие плато','Облачная гряда','Скальные уступы'],legend:['⛰ плато','⬭ парящий остров','┄ канатная дорога','☁ облака'],
+ cities:[
+ {n:'Высокий двор',type:'Столица',x:660,y:370,d:'Столица, где собирается совет городов.',f:['Зал совета городов','Скальные галереи','Причалы воздушных судов'],ph:{t:'Meteora',n:'Метеоры, Греция'}},
+ {n:'Облачный мост',type:'Транспортный узел',x:610,y:330,d:'Транспортный узел между воздушными островами.',f:['Станции канатных дорог','Подвесные мосты','Диспетчерская переправ'],ph:{t:'Aiguille_du_Midi',n:'Эгюий-дю-Миди, Франция'}},
+ {n:'Орлиное гнездо',type:'Город на скале',x:695,y:455,d:'Город на скальном выступе.',f:['Дома в скале','Орлиные дозоры','Единственная лестница'],ph:{t:'Kehlsteinhaus',n:'Кельштайнхаус, Германия'}},{n:'Ветровой причал',type:'Воздушная гавань',x:720,y:320,d:'Причал для воздушных судов и вагонеток.',f:['Мачты причала','Грузовые лебёдки']},{n:'Парящий рынок',type:'Торговый остров',x:610,y:385,d:'Рынок на острове, дрейфующем между городами.',f:['Якорные тросы','Лавки на мостках']}],
+ extras:[{n:'Остров Лёгкий',type:'Парящий остров',x:700,y:350,d:'Небольшой остров, плывущий над плато.'},{n:'Зелёное Плато',type:'Плато',x:640,y:400,d:'Пастбища и сады на высоте облаков.'}]},
+{id:'durn',name:'Дурн',capital:'Нижний свет',land:'#6a5b50',wland:'#b0a28b',theme:'durn',bg:'#2d2622',dark:1,
+ desc:'Подземное государство залов, озёр и шахтных городов. Его жители развили навигацию под землёй, добычу минералов и системы искусственного освещения.',
+ idea:'Свет создают сами: кто умеет находить дорогу во тьме, тот живёт.',
+ feat:['Подземные озёра и огромные залы','Шахтные города','Искусственное освещение'],
+ tags:['пещеры','шахты','озёра','минералы'],photo:{t:'Waitomo_Glowworm_Caves',n:'Пещеры Вайтомо, Новая Зеландия'},
+ regions:['Озёрные залы','Рудный пояс','Глубокие штреки'],legend:['◉ подземное озеро','◇ кристаллы','┅ штреки','○ пещерный зал'],
+ cities:[
+ {n:'Нижний свет',type:'Столица у озера',x:835,y:385,d:'Столица вокруг большого подземного озера.',f:['Озеро с огнями','Свод из светильников','Совет навигаторов'],ph:{t:'Postojna_Cave',n:'Постойнская пещера, Словения'}},
+ {n:'Каменный рынок',type:'Город шахтёров',x:795,y:335,d:'Город шахтёров и торговцев минералами.',f:['Рынок минералов','Гильдия шахтёров','Рудничные тележки'],ph:{t:'Wieliczka_Salt_Mine',n:'Соляная шахта Величка, Польша'}},
+ {n:'Гулкие залы',type:'Пещерное поселение',x:860,y:465,d:'Поселение в системе естественных пещер.',f:['Эхо-залы','Жилые ниши','Каменные лестницы'],ph:{t:'Mammoth_Cave_National_Park',n:'Мамонтова пещера, США'}},{n:'Рудный спуск',type:'Шахтный посёлок',x:800,y:490,d:'Посёлок у входа в самую глубокую шахту.',f:['Подъёмные клети','Мастерские светильников']},{n:'Светлый колодец',type:'Световой колодец',x:890,y:420,d:'Вертикальный зал, куда зеркалами направляют свет.',f:['Зеркала-отражатели','Смотровые галереи']}],
+ extras:[{n:'Хрустальный грот',type:'Грот',x:880,y:350,d:'Грот с кристаллами, отражающими свет.'},{n:'Шахта Глубокая',type:'Шахта',x:780,y:430,d:'Самая глубокая шахта страны.'}]},
+{id:'lis',name:'Острова Лис',capital:'Лисья гавань',land:'#d3dbb4',wland:'#cdd5ae',theme:'lis',bg:'#aecfd4',sea:1,
+ desc:'Архипелаг небольших республик и вольных портов. Союз удерживается торговлей, общими морскими правилами и взаимной защитой. Здесь сильны морские общины, рыбацкие артели и независимые торговые дома.',
+ idea:'Свободные порты, объединённые общими морскими правилами.',
+ feat:['Независимые республики-острова','Общие морские правила','Торговые дома и рыбацкие артели'],
+ tags:['архипелаг','порты','торговля','артели'],photo:{t:'Faroe_Islands',n:'Фарерские острова'},
+ regions:['Восточные острова','Центральный пролив','Западные рифы'],legend:['⛵ корабли','┈ морские пути','🗼 маяк','〰 ветер'],
+ cities:[
+ {n:'Лисья гавань',type:'Главный порт',x:472,y:590,d:'Главный порт и место собрания островных представителей.',f:['Собрание представителей','Большая гавань','Морской суд'],ph:{t:'Tórshavn',n:'Торсхавн, Фарерские острова'}},
+ {n:'Семь причалов',type:'Город торговых домов',x:612,y:600,d:'Город торговых домов и судоремонтных мастерских.',f:['Торговые дома','Судоремонт','Семь длинных пирсов'],ph:{t:'Nyhavn',n:'Нюхавн, Копенгаген'}},
+ {n:'Ветряной остров',type:'Поселение мореходов',x:400,y:632,d:'Поселение рыбаков и мореходов.',f:['Ветряные мельницы','Рыбацкие артели','Школа мореходов'],ph:{t:'Mykines',n:'Мюкинес, Фарерские острова'}},{n:'Дальний якорь',type:'Вольный порт',x:685,y:636,d:'Самый дальний порт архипелага, отправная точка дальних плаваний.',f:['Якорная стоянка','Торговая контора']},{n:'Южный причал',type:'Республика артелей',x:265,y:640,d:'Маленькая республика рыбацких артелей.',f:['Артельный совет','Коптильни']}],
+ extras:[{n:'Остров Чаек',type:'Рыбацкий посёлок',x:330,y:602,d:'Птичий остров с маленькой артелью рыбаков.'},{n:'Маяк Рыжего Камня',type:'Маяк',x:545,y:628,d:'Маяк, отмечающий главный пролив архипелага.'}]}
+];
+const ADJ={valden:['serena','tal'],serena:['valden','meridia','synder','tal'],meridia:['serena','brum','eiri'],brum:['meridia','durn'],tal:['valden','synder','lis'],synder:['serena','tal','eiri','lis'],eiri:['meridia','synder','durn','lis'],durn:['brum','eiri'],lis:['tal','synder','eiri']};
+const GEO=[['Северное море',500,50],['Западное море',40,330],['Тёплый залив',568,500],['Южные воды',160,625],['Северные земли',800,40],['Восточные хребты',752,420],['Каменный берег',62,200],['Центральные равнины',455,300]];
+const CM={};C.forEach(c=>CM[c.id]=c);
+C.forEach(c=>{c.rings=c.id==='lis'?ISL.map((q,i)=>blob(q[0],q[1],q[2],q[3],77+i)):[ringFrom(RID[c.id])];c.d=c.rings.map(ringPath).join('');
+ [...c.cities,...c.extras].forEach(q=>{let p=[q.x,q.y];if(!inside(p,c.rings)){const r=c.rings.slice().sort((a,b)=>Math.hypot(cent(a)[0]-p[0],cent(a)[1]-p[1])-Math.hypot(cent(b)[0]-p[0],cent(b)[1]-p[1]))[0],ce=cent(r);for(let i=0;i<80&&!inside(p,c.rings);i++)p=[p[0]+(ce[0]-p[0])*.1,p[1]+(ce[1]-p[1])*.1]}q.x=p[0];q.y=p[1]})});
+/* ---------- символы ---------- */
+const mtn=(x,y,s,c)=>`<path d="M${x-s},${y+s*.6}L${x},${y-s}L${x+s},${y+s*.6}Z" fill="${c}" stroke="#5b5646" stroke-width=".6"/><path d="M${x},${y-s}L${x+s},${y+s*.6}L${x+s*.15},${y+s*.6}Z" fill="rgba(0,0,0,.2)"/>`;
+const pine=(x,y,s,c)=>`<path d="M${x},${y-s*1.5}L${x+s*.85},${y+s*.5}L${x-s*.85},${y+s*.5}Z" fill="${c}"/>`;
+const quarry=(x,y)=>`<g transform="translate(${x},${y})"><polygon points="-14,-6 8,-10 16,4 -6,10" fill="#9a978a" stroke="#5a574f"/><path d="M-10,-2L10,-4M-8,3L12,1" stroke="#5a574f" stroke-width=".8"/></g>`;
+const fort=(x,y)=>`<g transform="translate(${x},${y})" fill="#8d8a80" stroke="#4a463d" stroke-width=".8"><rect x="-7" y="-3" width="14" height="9"/><rect x="-8" y="-8" width="5" height="6"/><rect x="3" y="-8" width="5" height="6"/></g>`;
+const factory=(x,y)=>`<g transform="translate(${x},${y})"><rect x="-9" y="-5" width="18" height="11" fill="#8a7660" stroke="#4d3f31" stroke-width=".8"/><rect x="3" y="-14" width="4" height="10" fill="#5b4c3d"/><circle cx="5" cy="-18" r="3.2" fill="rgba(70,70,70,.35)"/><circle cx="9" cy="-23" r="3.6" fill="rgba(70,70,70,.25)"/></g>`;
+const gear=(x,y,r)=>`<g transform="translate(${x},${y})"><circle r="${r}" fill="none" stroke="#6b5a47" stroke-width="${r*.4}" stroke-dasharray="${r*.5} ${r*.5}"/><circle r="${r*.7}" fill="#dbc9a5" stroke="#6b5a47"/><circle r="${r*.25}" fill="#6b5a47"/></g>`;
+const lighthouse=(x,y)=>`<g transform="translate(${x},${y})"><path d="M-4,8L-2.5,-7L2.5,-7L4,8Z" fill="#f6f0e0" stroke="#6b3b2b" stroke-width=".8"/><rect x="-3" y="-11" width="6" height="4" fill="#a8341f"/><circle cy="-13" r="2.2" fill="#f2c14e"/><path d="M-14,-13L-4,-13M4,-13L14,-13" stroke="#f2c14e" stroke-width="1.2"/></g>`;
+const boat=(x,y)=>`<g transform="translate(${x},${y})"><path d="M-7,0h14l-3,4h-8z" fill="#7a5a3a"/><path d="M0,0V-10L6,-2Z" fill="#f6f0e0" stroke="#7a5a3a" stroke-width=".5"/></g>`;
+const star=(r)=>{let s=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,k=i%2?r*.45:r;s.push((Math.cos(a)*k).toFixed(1)+','+(Math.sin(a)*k).toFixed(1))}return s.join(' ')};
+const compass=(x,y,r,col)=>`<g transform="translate(${x},${y})" font-family="Georgia" fill="${col}"><circle r="${r}" fill="rgba(255,250,235,.5)" stroke="${col}" stroke-width="1.2"/><circle r="${r*.8}" fill="none" stroke="${col}" stroke-width=".5"/><path d="M0,${-r*.95}L${r*.22},0L0,${r*.95}L${-r*.22},0Z" opacity=".85"/><path d="M${-r*.95},0L0,${-r*.22}L${r*.95},0L0,${r*.22}Z" opacity=".35"/><text y="${-r-4}" text-anchor="middle" font-size="${r*.42}" font-weight="700">С</text><text y="${r+r*.42+3}" text-anchor="middle" font-size="${r*.42}" font-weight="700">Ю</text><text x="${r+5}" y="${r*.15}" font-size="${r*.42}" font-weight="700">В</text><text x="${-r-5}" y="${r*.15}" text-anchor="end" font-size="${r*.42}" font-weight="700">З</text></g>`;
+/* ---------- большая карта ---------- */
+const world=$('#world'),inner=$('#inner');
+function buildWorld(){
+ const allD=C.map(c=>c.d).join(''),r=rng(5);let s='';
+ s+=`<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6d3d7"/><stop offset="1" stop-color="#9cc2c8"/></linearGradient><clipPath id="landclip"><path d="${allD}"/></clipPath></defs>`;
+ s+=`<rect x="-300" y="-300" width="1600" height="1300" fill="url(#sg)"/>`;
+ let gr='';for(let i=1;i<10;i++)gr+=`<path d="M${i*100},0V700"/>`;for(let i=1;i<7;i++)gr+=`<path d="M0,${i*100}H1000"/>`;
+ s+=`<g class="decor" stroke="rgba(50,80,90,.12)" stroke-width=".7" fill="none">${gr}</g>`;
+ const allR=C.flatMap(c=>c.rings).concat(DECOR.map((q,i)=>blob(q[0],q[1],q[2],q[3],200+i)));
+ s+=`<g class="decor" fill="none" stroke-linejoin="round"><path d="${allR.map(ringPath).join('')}" stroke="#d3e7e4" stroke-width="20" opacity=".5"/><path d="${allR.map(ringPath).join('')}" stroke="#dcefec" stroke-width="9" opacity=".7"/></g>`;
+ let w='';scatter(80,allR,r,38,[],true,[20,20,980,680]).forEach(p=>w+=`<path d="M${p[0]},${p[1]}q3,-3 6,0t6,0"/>`);
+ s+=`<g class="decor" fill="none" stroke="#7fa9b0" stroke-width=".9">${w}</g>`;
+ DECOR.forEach((q,i)=>s+=`<path class="decor" d="${ringPath(blob(q[0],q[1],q[2],q[3],200+i))}" fill="${q[1]<100?'#e9eef0':'#d9d6ba'}" stroke="#7a6a4c" stroke-width="1"/>`);
+ C.forEach(c=>s+=`<path class="ctry" data-c="${c.id}" d="${c.d}" fill="${c.wland}" stroke="#5b4a36" stroke-width="1.5" stroke-linejoin="round"><title>${c.name}</title></path>`);
+ let t='';const rr=rng(11);
+ const ter=(c,n,min,fn)=>scatter(n,c.rings,rr,min,c.cities.map(q=>[q.x,q.y]),false).forEach(p=>t+=fn(p));
+ ter(CM.valden,26,17,p=>mtn(p[0],p[1],6+rr()*4,'#a29e8a'));
+ ter(CM.eiri,12,20,p=>mtn(p[0],p[1],6+rr()*3,'#b2b6a2'));
+ ter(CM.durn,10,22,p=>mtn(p[0],p[1],6+rr()*3,'#8c8068'));
+ ter(CM.tal,70,9,p=>pine(p[0],p[1],3+rr()*1.5,rr()>.5?'#5f8a4c':'#4c7a3f'));
+ ter(CM.meridia,6,26,p=>`<rect x="${p[0]-4}" y="${p[1]-3}" width="8" height="6" fill="#8a7660" stroke="#4d3f31" stroke-width=".6"/><rect x="${p[0]+1}" y="${p[1]-9}" width="2.5" height="6" fill="#5b4c3d"/>`);
+ ter(CM.serena,8,22,p=>`<path d="M${p[0]-9},${p[1]}q4.5,-4 9,0t9,0" fill="none" stroke="#7fb0b8" stroke-width="2.4"/>`);
+ t+=`<ellipse cx="385" cy="452" rx="26" ry="11" fill="#c9573a" opacity=".55" transform="rotate(-20 385 452)"/><ellipse cx="485" cy="392" rx="20" ry="9" fill="#c9573a" opacity=".55"/><path d="M405,428l-12,18h24z" fill="#6e4a3b"/><path d="M401,432l4,-4l4,4z" fill="#e0602b"/>`;
+ for(let i=0;i<9;i++)t+=mtn(745+(i%2?6:-6),330+i*22,7,'#a39778');
+ const rv=[['r1',[[230,235],[290,330],[360,420],[400,500],[430,548]],'Лунная'],['r2',[[450,290],[460,200],[440,125],[450,80]],'Тихая'],['r3',[[690,285],[665,200],[640,130],[660,80]],'Медная'],['r4',[[240,330],[180,420],[120,500],[80,520]],'Росяная'],['r5',[[800,340],[840,280],[860,160],[870,95]],'Серебряная'],['r6',[[650,320],[630,420],[650,520],[665,560]],'Облачная']];
+ const rd=rv.map(q=>`<path id="${q[0]}" d="${smooth(q[1])}"/>`).join('');
+ s+=`<g class="decor"><g clip-path="url(#landclip)" fill="none" stroke="#5f98a8" stroke-width="2" stroke-linecap="round">${rd}</g>`;
+ s+=`<g clip-path="url(#landclip)"><ellipse cx="495" cy="338" rx="16" ry="8" fill="#8cc0cc" stroke="#5f98a8"/><ellipse cx="180" cy="335" rx="10" ry="6" fill="#8cc0cc" stroke="#5f98a8"/><ellipse cx="640" cy="400" rx="9" ry="5" fill="#8cc0cc" stroke="#5f98a8"/></g>`;
+ s+=t;
+ s+=rv.map(q=>`<text class="rv"><textPath href="#${q[0]}" startOffset="35%">${q[2]}</textPath></text>`).join('')+'</g>';
+ s+=`<path id="hl" d="" fill="rgba(255,226,120,.3)" stroke="#d4891a" stroke-width="3.4" stroke-linejoin="round"/>`;
+ const cnp={valden:[185,128],serena:[445,255],meridia:[650,118],brum:[838,205],tal:[230,492],synder:[385,418],eiri:[692,492],durn:[840,432],lis:[470,676]};
+ let L='';
+ L+=`<text class="sea" x="500" y="52" font-size="17">Северное море</text><text class="sea" transform="translate(38,330) rotate(-90)" font-size="17">Западное море</text><text class="sea" x="568" y="506" font-size="11" letter-spacing="1">Тёплый залив</text><text class="sea" x="160" y="628">Южные воды</text><text class="geo" x="800" y="22" letter-spacing="3">Северные земли</text><text class="geo" transform="translate(766,420) rotate(-90)">Восточные хребты</text><text class="geo" transform="translate(58,200) rotate(-90)" font-size="10">Каменный берег</text><text class="geo" x="455" y="302" font-size="10">Центральные равнины</text>`;
+ C.forEach(c=>{const p=cnp[c.id];L+=`<text class="cn" x="${p[0]}" y="${p[1]}">${c.name}</text>`;
+  c.cities.forEach((q,i)=>{const left=(c.id==='serena'&&i===2)||(c.id==='synder'&&i===2)||(c.id==='eiri'&&i===2);const x=left?q.x-8:q.x+8;
+   L+=i===0?`<polygon points="${star(6.5)}" transform="translate(${q.x},${q.y})" fill="#b5361a" stroke="#3b2f22" stroke-width=".9"/>`:`<circle cx="${q.x}" cy="${q.y}" r="3.2" fill="#fff8e6" stroke="#3b2f22" stroke-width="1.3"/>`;
+   L+=`<text class="${i===0?'cc':i>2?'ct zl':'ct'}" x="${x}" y="${q.y+3.5}" text-anchor="${left?'end':'start'}">${q.n}</text>`})});
+ s+=`<g class="decor">${L}</g>`;
+ s+=`<g class="decor">${compass(935,632,32,'#3b2f22')}<g transform="translate(40,672)"><rect width="100" height="5" fill="#3b2f22"/><rect x="50" width="50" height="5" fill="#f4ecd4" stroke="#3b2f22" stroke-width=".8"/><text y="-4" font-size="10" fill="#3b2f22">0</text><text x="100" y="-4" font-size="10" fill="#3b2f22" text-anchor="end">300 км</text><text y="16" font-size="9" font-style="italic" fill="#3b2f22">масштаб условный: 100 ед. ≈ 300 км</text></g></g>`;
+ s+=`<g id="wrt" class="decor"></g>`;
+ s+=`<rect class="decor" x="6" y="6" width="988" height="688" fill="none" stroke="#5b4a36" stroke-width="2.4"/><rect class="decor" x="12" y="12" width="976" height="676" fill="none" stroke="#5b4a36" stroke-width=".8"/>`;
+ world.innerHTML=s;
+}
+/* ---------- масштаб и перемещение ---------- */
+function zoomer(svg,full,onTap){
+ let vb={...full};const set=()=>{svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);svg.classList.toggle('zoomed',vb.w<full.w*.75)};
+ const geom=(v)=>{const r=svg.getBoundingClientRect(),sc=Math.min(r.width/v.w,r.height/v.h)||1;return{r,sc,ox:(r.width-v.w*sc)/2,oy:(r.height-v.h*sc)/2}};
+ function zoomAt(cx,cy,f){const g=geom(vb);const px=vb.x+(cx-g.r.left-g.ox)/g.sc,py=vb.y+(cy-g.r.top-g.oy)/g.sc;let w=vb.w/f;w=Math.max(full.w/9,Math.min(full.w,w));const h=w*full.h/full.w;const nv={x:0,y:0,w,h};const g2=geom(nv);nv.x=px-(cx-g2.r.left-g2.ox)/g2.sc;nv.y=py-(cy-g2.r.top-g2.oy)/g2.sc;vb=nv;if(w>=full.w)vb={...full};set()}
+ function pan(dx,dy){const g=geom(vb);vb.x-=dx/g.sc;vb.y-=dy/g.sc;const mx=full.w*.35,my=full.h*.35;vb.x=Math.max(full.x-mx,Math.min(full.x+full.w-vb.w+mx,vb.x));vb.y=Math.max(full.y-my,Math.min(full.y+full.h-vb.h+my,vb.y));set()}
+ const ptrs=new Map();let start=null,moved=0,pinch=null;
+ const dist=()=>{const a=[...ptrs.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};
+ svg.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===1){start={t:e.target};moved=0}else{start=null;pinch=dist()}});
+ window.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+  if(ptrs.size===1){moved+=Math.abs(dx)+Math.abs(dy);if(moved>6)pan(dx,dy)}else if(ptrs.size===2&&pinch){const d=dist(),a=[...ptrs.values()];zoomAt((a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2,d/pinch);pinch=d}});
+ const up=e=>{if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(start&&moved<=6&&ptrs.size===0&&e.type==='pointerup')onTap(start.t,e);if(ptrs.size<2)pinch=null;if(ptrs.size===0)start=null};
+ window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
+ svg.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,e.deltaY<0?1.25:.8)},{passive:false});
+ return{reset(){vb={...full};set()},zoom(f){const r=svg.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,f)}};
+}
+/* ---------- фото ---------- */
+const photoCache={};let phN=0;
+async function loadPhoto(ph,id){
+ const el=document.getElementById(id);if(!el)return;const box=el.querySelector('.phb');
+ const page='https://en.wikipedia.org/wiki/'+encodeURIComponent(ph.t);
+ const fail=()=>{const b=document.getElementById(id);if(b)b.querySelector('.phb').innerHTML=`Фото не удалось загрузить.<br><a href="${page}" target="_blank" rel="noopener">Открыть источник</a>`};
+ try{
+  let res=photoCache[ph.t];
+  if(!res){const r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(ph.t));if(!r.ok)throw 0;const j=await r.json();const o=j.originalimage,th=j.thumbnail;let src=null,alt=th?th.source:null;
+   if(o&&o.width<=1600)src=o.source;else if(th)src=th.source.replace(/\/\d+px-/,'/960px-');else if(o)src=o.source;
+   res=photoCache[ph.t]={src,alt,page:(j.content_urls&&j.content_urls.desktop&&j.content_urls.desktop.page)||page}}
+  if(!res.src)throw 0;
+  const a=el.querySelector('figcaption a');if(a)a.href=res.page;
+  const img=new Image();img.alt=ph.n;let tried=false;
+  img.onerror=()=>{if(!tried&&res.alt&&res.alt!==img.src){tried=true;img.src=res.alt}else fail()};
+  img.onload=()=>{const b=document.getElementById(id);if(b){const bx=b.querySelector('.phb');bx.innerHTML='';bx.appendChild(img)}};
+  img.src=res.src;
+ }catch(e){fail()}
+}
+let sn=0;
+function scene(th,seed){
+ const r=rng(hash(seed+th)),R=(a,b)=>a+r()*(b-a),id='sg'+(++sn);
+ const P={valden:['#dfd6b6','#f3ecd2'],serena:['#f6d9b0','#a9d6dc'],meridia:['#c98f55','#f0d7a0'],brum:['#8fa5ad','#d6dfe0'],tal:['#cfe3b0','#f2f0c8'],synder:['#3a1612','#e0783a'],eiri:['#7fb6e6','#f6efe0'],durn:['#0f0d16','#2b2438'],lis:['#f2b987','#8fc9d4']}[th];
+ let o=`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P[0]}"/><stop offset="1" stop-color="${P[1]}"/></linearGradient></defs><rect width="400" height="230" fill="url(#${id})"/>`;
+ const mt=(c,base,amp,n)=>{let d=`M0,230L0,${base}`;for(let i=1;i<=n;i++)d+=`L${i*400/n},${base-R(0,amp)}`;return`<path d="${d}L400,230Z" fill="${c}"/>`};
+ const pn=(x,y,s,c)=>`<path d="M${x},${y-s*2}L${x+s},${y+s*.4}L${x-s},${y+s*.4}Z" fill="${c}"/>`;
+ const win=(x,y,c)=>`<rect x="${x}" y="${y}" width="3" height="4" fill="${c||'#ffd27a'}"/>`;
+ const cl=(x,y,s)=>`<g fill="#fff" opacity=".85"><ellipse cx="${x}" cy="${y}" rx="${s}" ry="${s*.33}"/><ellipse cx="${x+s*.5}" cy="${y-s*.15}" rx="${s*.6}" ry="${s*.3}"/></g>`;
+ const sail=(x,y,c)=>`<g transform="translate(${x},${y})"><path d="M-9,0h18l-4,5h-10z" fill="#6b4a2a"/><path d="M0,0V-16L8,-2Z" fill="${c||'#f6f0e0'}"/><path d="M-1,0V-12L-7,-2Z" fill="#e9dfc4"/></g>`;
+ if(th==='valden'){
+  o+=mt('#bdb8a2',140,70,8)+mt('#948f7b',170,55,10)+mt('#6e6a5a',200,40,12);
+  const cx=R(140,260);o+=`<path d="M${cx-100},230L${cx-60},165L${cx+60},165L${cx+100},230Z" fill="#5f5b4d"/><rect x="${cx-58}" y="125" width="116" height="45" fill="#8f8a78" stroke="#3f3b32"/>`;
+  for(let i=0;i<4;i++){const x=cx-66+i*40,h=R(35,60);o+=`<rect x="${x}" y="${165-h}" width="16" height="${h}" fill="#a09b88" stroke="#3f3b32"/><path d="M${x-3},${165-h}L${x+8},${165-h-16}L${x+19},${165-h}Z" fill="#7a3b2b"/><path d="M${x+8},${165-h-16}v-9l7,3l-7,3Z" fill="#b5361a"/>`+win(x+6,165-h+8)}
+  o+=`<path d="M${cx-14},170v-16a14,14 0 0 1 28,0v16Z" fill="#2b261e"/><path d="M0,214Q${cx},180 400,214" fill="none" stroke="#6d675a" stroke-width="7"/><rect y="214" width="400" height="16" fill="#4d4a3e"/>`;
+  for(let i=0;i<12;i++)o+=pn(R(10,390),R(205,222),R(4,7),'#3f5a38');
+ }else if(th==='serena'){
+  o+=`<rect y="130" width="400" height="100" fill="#5d9ea9"/>`;
+  for(let i=0;i<9;i++){const x=i*46+R(-4,4),h=R(40,75),c=['#d98f6a','#e8c27a','#c9d3a8','#e3a7a0'][i%4];o+=`<rect x="${x}" y="${130-h}" width="40" height="${h}" fill="${c}" stroke="#6b4f33" stroke-width=".8"/><path d="M${x},${130-h}h40" stroke="#8a4b34" stroke-width="4"/>`;for(let k=0;k<3;k++)o+=`<path d="M${x+6+k*12},${130-h+14}v8a4,4 0 0 0 8,0v-8a4,4 0 0 0 -8,0Z" fill="#3a5f6b"/>`;if(i%3===1)o+=`<path d="M${x+4},${130-h}a16,16 0 0 1 32,0Z" fill="#4f8a8a"/>`}
+  o+=`<rect y="130" width="400" height="100" fill="#fff" opacity=".12"/><path d="M110,150Q200,100 290,150" stroke="#8a6a45" stroke-width="7" fill="none"/>`;
+  for(let i=0;i<4;i++)o+=sail(R(30,370),R(175,215),i%2?'#f2c9a0':'#f6f0e0');
+  for(let i=0;i<8;i++)o+=`<path d="M${R(0,380)},${R(150,225)}h${R(20,40)}" stroke="#fff" opacity=".35"/>`;
+ }else if(th==='meridia'){
+  for(let i=0;i<3;i++){const x=R(40,360),y=R(40,110),q=R(26,44);o+=`<g opacity=".35"><circle cx="${x}" cy="${y}" r="${q}" fill="none" stroke="#6b3f1d" stroke-width="${q*.3}" stroke-dasharray="${q*.35} ${q*.35}"/><circle cx="${x}" cy="${y}" r="${q*.7}" fill="none" stroke="#6b3f1d" stroke-width="3"/></g>`}
+  const ax=R(70,300);o+=`<g><ellipse cx="${ax}" cy="42" rx="38" ry="15" fill="#b87333" stroke="#5b3a1a"/><path d="M${ax-34},42h68" stroke="#5b3a1a"/><rect x="${ax-12}" y="60" width="24" height="9" fill="#5b3a1a"/><path d="M${ax-18},55L${ax-8},60M${ax+18},55L${ax+8},60" stroke="#5b3a1a"/><circle cx="${ax+44}" cy="44" r="6" fill="none" stroke="#5b3a1a" stroke-dasharray="2 2"/></g>`;
+  for(let i=0;i<12;i++){const x=i*34-6,h=R(50,120),w=30;o+=`<rect x="${x}" y="${230-h}" width="${w}" height="${h}" fill="${i%2?'#3a2a1f':'#4a3626'}"/>`;
+   for(let k=0;k<Math.floor(h/20);k++){o+=win(x+6,230-h+8+k*18)+win(x+19,230-h+8+k*18)}
+   if(i%3===0)o+=`<rect x="${x+w-9}" y="${230-h-26}" width="6" height="26" fill="#2e2018"/><circle cx="${x+w-6}" cy="${230-h-32}" r="6" fill="rgba(70,60,50,.4)"/><circle cx="${x+w-1}" cy="${230-h-42}" r="8" fill="rgba(70,60,50,.28)"/>`;
+   if(i%4===1)o+=`<path d="M${x+2},${230-h}a13,13 0 0 1 26,0Z" fill="#b87333"/>`}
+  o+=`<path d="M0,196H400" stroke="#b87333" stroke-width="4"/><path d="M0,204H400" stroke="#8a5428" stroke-width="2" stroke-dasharray="8 4"/>`;
+ }else if(th==='brum'){
+  o+=`<rect y="140" width="400" height="90" fill="#5f8b96"/>`+cl(R(40,360),R(30,70),40)+cl(R(40,360),R(60,100),50);
+  o+=`<path d="M0,230L0,120L70,110L110,150L150,230Z" fill="#4b5560"/><path d="M0,230L0,150L50,150L90,230Z" fill="#363e48"/>`;
+  o+=`<path d="M40,112L50,40L58,112Z" fill="#f6f0e0" stroke="#5a2a20"/><rect x="42" y="30" width="14" height="10" fill="#a8341f"/><circle cx="49" cy="26" r="4" fill="#ffe08a"/><path d="M49,26L300,10L300,50Z" fill="#ffe08a" opacity=".3"/>`;
+  o+=sail(R(200,320),180,'#f6f0e0')+sail(R(150,260),210,'#d9c9a8');
+  for(let i=0;i<10;i++)o+=`<path d="M${R(120,380)},${R(150,225)}q5,-5 10,0t10,0" fill="none" stroke="#e9f4f4" opacity=".6"/>`;
+  o+=`<rect y="150" width="400" height="40" fill="#fff" opacity=".16"/>`;
+ }else if(th==='tal'){
+  o+=mt('#a5c58a',120,40,7)+mt('#7fa86a',150,40,9)+mt('#5d8b4e',180,30,11);
+  for(let k=0;k<5;k++)o+=`<path d="M0,${195+k*7}Q200,${180+k*7} 400,${195+k*7}" fill="none" stroke="#7aa85a" stroke-width="4"/>`;
+  for(let i=0;i<4;i++){const x=60+i*85+R(-15,15),y=R(100,140),s=R(30,42);o+=`<rect x="${x-5}" y="${y}" width="10" height="${230-y}" fill="#5a3f2a"/><circle cx="${x}" cy="${y}" r="${s}" fill="#3f7a3c"/><circle cx="${x-s*.4}" cy="${y-s*.3}" r="${s*.6}" fill="#4f9248"/><rect x="${x-11}" y="${y+14}" width="22" height="15" fill="#a8794a" stroke="#4a3220"/><path d="M${x-14},${y+14}L${x},${y+2}L${x+14},${y+14}Z" fill="#7a4a2a"/>`+win(x-2,y+19)+`<circle cx="${x+16}" cy="${y+22}" r="3" fill="#ffd27a"/><circle cx="${x+16}" cy="${y+22}" r="7" fill="#ffd27a" opacity=".3"/>`}
+  for(let i=0;i<14;i++)o+=pn(R(5,395),R(205,225),R(4,7),'#2f5a2d');
+ }else if(th==='synder'){
+  for(let i=0;i<30;i++)o+=`<circle cx="${R(0,400)}" cy="${R(0,90)}" r="${R(.4,1.2)}" fill="#fff" opacity=".7"/>`;
+  o+=`<circle cx="200" cy="80" r="70" fill="#ff7a2a" opacity=".25"/><path d="M50,230L165,72L235,72L350,230Z" fill="#2b1512"/><path d="M165,72L200,92L235,72Z" fill="#ff8a2a"/>`;
+  o+=`<path d="M200,90Q185,140 160,180T120,230" stroke="#ff7a2a" stroke-width="6" fill="none"/><path d="M205,92Q225,150 250,190T290,230" stroke="#ffb040" stroke-width="4" fill="none"/>`;
+  o+=`<circle cx="205" cy="52" r="14" fill="rgba(80,70,70,.5)"/><circle cx="220" cy="30" r="18" fill="rgba(80,70,70,.4)"/><circle cx="245" cy="10" r="20" fill="rgba(80,70,70,.3)"/>`;
+  o+=`<rect y="206" width="400" height="24" fill="#1d0f0d"/>`;
+  for(let i=0;i<6;i++){const x=R(10,370),h=R(18,32);o+=`<rect x="${x}" y="${206-h}" width="22" height="${h}" fill="#4a2a20"/><path d="M${x-3},${206-h}L${x+11},${206-h-12}L${x+25},${206-h}Z" fill="#6a3a28"/>`+win(x+5,206-h+6,'#ffb040')+win(x+13,206-h+6,'#ffb040')}
+  for(let i=0;i<4;i++){const x=R(20,380);o+=`<ellipse cx="${x}" cy="220" rx="14" ry="4" fill="#6fd3d8"/><path d="M${x},216q-4,-8 0,-14t0,-14" stroke="#fff" fill="none" opacity=".6"/>`}
+ }else if(th==='eiri'){
+  o+=cl(R(20,120),40,36)+cl(R(250,370),70,44)+mt('#9db3c8',170,70,6);
+  const nd=[];for(let i=0;i<4;i++){const x=50+i*95+R(-15,15),y=R(60,150),w=R(34,50);nd.push([x,y]);
+   o+=`<ellipse cx="${x}" cy="${y+w*1.5}" rx="${w*.7}" ry="4" fill="rgba(0,0,0,.1)"/><path d="M${x-w},${y}L${x},${y+w*1.1}L${x+w},${y}Z" fill="#8c7355"/><ellipse cx="${x}" cy="${y}" rx="${w}" ry="10" fill="#9fc08a" stroke="#5f7a4c"/><rect x="${x-10}" y="${y-18}" width="16" height="14" fill="#e8dcc0" stroke="#6b5a3a"/><path d="M${x-13},${y-18}L${x-2},${y-30}L${x+9},${y-18}Z" fill="#a8452a"/>`+win(x-6,y-13)+pn(x+w*.5,y-6,6,'#3f6a38')}
+  nd.forEach((p,i)=>{if(i)o+=`<path d="M${nd[i-1][0]},${nd[i-1][1]}L${p[0]},${p[1]}" stroke="#4a4a4a" stroke-dasharray="3 4" fill="none"/>`});
+ }else if(th==='durn'){
+  for(let i=0;i<14;i++){const x=i*30+R(-8,8),h=R(25,80);o+=`<path d="M${x-12},0L${x},${h}L${x+12},0Z" fill="#2e2538"/>`}
+  o+=`<rect y="165" width="400" height="65" fill="#1d3f5c"/><ellipse cx="200" cy="190" rx="150" ry="14" fill="#7fd3f2" opacity=".18"/>`;
+  for(let i=0;i<10;i++){const x=R(20,380),y=R(60,160),q=R(3,6);o+=`<circle cx="${x}" cy="${y}" r="${q*3}" fill="#bff2ff" opacity=".12"/><circle cx="${x}" cy="${y}" r="${q}" fill="#e6fbff"/><circle cx="${x}" cy="${2*165-y}" r="${q}" fill="#bff2ff" opacity=".25"/>`}
+  o+=`<path d="M400,230L400,70L330,90L300,130L260,150L230,230Z" fill="#241d2d"/>`;
+  for(let i=0;i<4;i++){const x=300+i*18-(i%2)*10,y=100+i*14;o+=`<rect x="${x}" y="${y}" width="22" height="14" fill="#3a2f46" stroke="#5a4a68"/>`+win(x+5,y+4,'#ffb85a')+win(x+13,y+4,'#ffb85a')}
+  for(let i=0;i<9;i++){const x=R(10,250),y=R(165,215);o+=`<polygon points="${x},${y-12} ${x+5},${y} ${x},${y+4} ${x-5},${y}" fill="${i%2?'#7fe0e8':'#d58bd4'}" opacity=".9"/>`}
+ }else{
+  o+=`<circle cx="${R(100,300)}" cy="96" r="28" fill="#ffe2a8" opacity=".9"/><rect y="116" width="400" height="114" fill="#4f95a8"/><rect y="116" width="400" height="14" fill="#ffe2a8" opacity=".25"/>`;
+  for(let i=0;i<3;i++){const x=70+i*125+R(-20,20),w=R(50,80);o+=`<ellipse cx="${x}" cy="130" rx="${w}" ry="20" fill="#9bb26b" stroke="#5a6a3a"/>`;
+   for(let k=0;k<3;k++){const hx=x-w*.5+k*w*.4;o+=`<rect x="${hx}" y="112" width="14" height="12" fill="#e8dcc0" stroke="#6b5a3a"/><path d="M${hx-2},112L${hx+7},103L${hx+16},112Z" fill="#b5532a"/>`}
+   if(i===1)o+=`<path d="M${x},112V84" stroke="#5a3f2a" stroke-width="3"/><path d="M${x},84L${x+16},72M${x},84L${x-16},96M${x},84L${x+16},96M${x},84L${x-16},72" stroke="#f6f0e0" stroke-width="3"/>`}
+  for(let i=0;i<6;i++)o+=sail(R(20,380),R(150,215),i%2?'#f2c9a0':'#f6f0e0');
+  o+=`<rect x="120" y="168" width="130" height="5" fill="#6b4a2a"/>`;
+  for(let i=0;i<8;i++)o+=`<path d="M${R(0,380)},${R(140,225)}h${R(20,40)}" stroke="#fff" opacity=".35"/>`;
+ }
+ return `<svg viewBox="0 0 400 230" preserveAspectRatio="xMidYMid slice" style="width:100%;display:block;border-radius:8px">${o}</svg>`}
+function sceneBox(th,seed,label){return `<figure class="ph"><div class="phb scene">${scene(th,seed)}</div><figcaption>Иллюстрация вымышленного места: ${label}. Нарисована в атласе, не фото реального мира.</figcaption></figure>`}
+function photoBoxOld(ph){const id='ph'+(++phN);setTimeout(()=>loadPhoto(ph,id),0);
+ return `<figure class="ph" id="${id}"><div class="phb">Загрузка фото…</div><figcaption>Реальное фото-референс: ${ph.n}. Это настоящее место, а не вымышленная страна. <a href="https://en.wikipedia.org/wiki/${encodeURIComponent(ph.t)}" target="_blank" rel="noopener">Источник: Wikipedia / Wikimedia Commons</a></figcaption></figure>`}
+/* ---------- состояние ---------- */
+let mode='world',sel=null,lastTap={},pick=false,pickFirst=null,IN=null,Zw,Zi;
+const panel=$('#panel'),rres=$('#rres'),chipF=$('#cFrom'),chipT=$('#cTo');
+function welcome(){panel.innerHTML=`<h2>Добро пожаловать</h2><p class="cap">Атлас Материального мира</p><p><b>Один щелчок</b> по государству — выбрать его и посмотреть описание. <b>Двойной щелчок</b> (или двойное касание) — открыть подробную карту городов.</p><p>Колесо мыши или щипок — масштаб, перетаскивание — перемещение. Маршруты между государствами строятся кнопкой «Построить маршрут» или кликами по двум странам (включите «Выбор кликами»).</p><h3>Государства</h3><div class="lst">${C.map(c=>`<button data-act="sel" data-c="${c.id}">${c.name}<small>Столица: ${c.capital}</small></button>`).join('')}</div>`}
+function selectCountry(id){sel=id;const c=CM[id];$('#hl').setAttribute('d',c.d);
+ panel.innerHTML=`<div class="card">${sceneBox(c.theme,c.id,c.name)}<h2>${c.name}</h2><div class="cap">${id==='lis'?'Главный город':'Столица'}: ${c.capital}</div><p>${c.desc}</p><p><b>Главная идея:</b> ${c.idea}</p><h3>Особенности</h3><ul>${c.feat.map(x=>`<li>${x}</li>`).join('')}</ul><h3>Основные города</h3><div class="lst">${c.cities.map((q,i)=>`<div class="rw"><button class="grow" data-act="city" data-c="${id}" data-i="${i}">${q.n}<small>${q.type}</small></button>${ab(id,i)}</div>`).join('')}</div><div class="tags">${c.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div><button class="btn big" data-act="open" data-c="${id}">Открыть карту городов</button><div style="display:flex;gap:6px;margin-top:6px"><button class="btn" style="flex:1" data-act="setfrom" data-c="${id}" data-k="0">Маршрут отсюда</button><button class="btn" style="flex:1" data-act="setto" data-c="${id}" data-k="0">Маршрут сюда</button></div></div>`;panel.scrollTop=0}
+function worldTap(t){const el=t.closest&&t.closest('[data-c]');if(!el)return;const id=el.dataset.c,now=Date.now();
+ if(pick){selectCountry(id);pickSet(id,0);return}
+ if(lastTap.id===id&&now-lastTap.t<420){lastTap={};openInner(id);return}
+ lastTap={id,t:now};selectCountry(id)}
+/* ---------- маршруты ---------- */
+const MI=0.621371;let RS={from:null,to:null},ROUTE=null;
+const placeOf=(cid,k)=>{const c=CM[cid];return k<c.cities.length?c.cities[k]:c.extras[k-c.cities.length]};
+const placeName=e=>placeOf(e.cid,e.k).n+' ('+CM[e.cid].name+')';
+const plen=p=>{let t=0;for(let i=1;i<p.length;i++)t+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return t};
+function roadPts(A,B,rnd,bk){const dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,bend=(rnd()>.5?1:-1)*L*bk,ph=rnd()*6,n=Math.max(10,Math.round(L/6)),pts=[];for(let i=0;i<=n;i++){const t=i/n,e=Math.sin(t*Math.PI),o=e*bend+Math.sin(t*Math.PI*3+ph)*Math.min(L*.03,6)*e;pts.push([A[0]+dx*t+nx*o,A[1]+dy*t+ny*o])}return pts}
+function roadGraph(c){if(c._g)return c._g;const rnd=rng(hash(c.id+'road')),all=[...c.cities,...c.extras],edges=[];
+ const add=(a,b,thin)=>{const pts=roadPts([all[a].x,all[a].y],[all[b].x,all[b].y],rnd,c.theme==='valden'?.2:.1);edges.push({a,b,pts,len:plen(pts),thin})};
+ add(0,1);add(0,2);add(1,2);
+ for(let i=3;i<all.length;i++){let b=0,bd=1e9;for(let j=0;j<3;j++){const d=Math.hypot(all[i].x-all[j].x,all[i].y-all[j].y);if(d<bd){bd=d;b=j}}add(i,b,1)}
+ return c._g={edges,n:all.length}}
+function pathIn(cid,a,b){const g=roadGraph(CM[cid]),p=dijk(g.n,g.edges.map(e=>({a:e.a,b:e.b,w:e.len})),a,b);let pts=[],len=0;if(!p)return{pts,len,nodes:[]};
+ for(let i=1;i<p.length;i++){const e=g.edges.find(e=>(e.a===p[i-1]&&e.b===p[i])||(e.b===p[i-1]&&e.a===p[i]));let q=e.pts;if(e.a!==p[i-1])q=q.slice().reverse();pts=pts.concat(i>1?q.slice(1):q);len+=e.len}return{pts,len,nodes:p}}
+function computeRoute(){
+ const A=RS.from,B=RS.to,legs=[],seq=[placeOf(A.cid,A.k).n],states=[];let len=0,sea=false;
+ const addIn=(cid,a,b)=>{if(a===b)return;const r=pathIn(cid,a,b);legs.push({cid,pts:r.pts});len+=r.len;r.nodes.slice(1).forEach(n=>seq.push(placeOf(cid,n).n))};
+ if(A.cid===B.cid)addIn(A.cid,A.k,B.k);
+ else{const ids=C.map(c=>c.id),pos=ids.map(i=>[CM[i].cities[0].x,CM[i].cities[0].y]),ed=[];
+  ids.forEach((i,ai)=>ADJ[i].forEach(j=>{const bi=ids.indexOf(j);if(ai<bi)ed.push({a:ai,b:bi,w:Math.hypot(pos[ai][0]-pos[bi][0],pos[ai][1]-pos[bi][1])})}));
+  const path=dijk(ids.length,ed,ids.indexOf(A.cid),ids.indexOf(B.cid));
+  addIn(A.cid,A.k,0);
+  for(let i=1;i<path.length;i++){const u=path[i-1],v=path[i],asc=ids[u]<ids[v];let p=roadPts(pos[asc?u:v],pos[asc?v:u],rng(hash(asc?ids[u]+ids[v]:ids[v]+ids[u])),.09);if(!asc)p.reverse();
+   const isea=ids[u]==='lis'||ids[v]==='lis';if(isea)sea=true;legs.push({cid:null,pts:p,sea:isea});len+=plen(p);
+   if(i<path.length-1){states.push(CM[ids[v]].name);seq.push(CM[ids[v]].cities[0].n)}}
+  seq.push(CM[B.cid].cities[0].n);addIn(B.cid,0,B.k)}
+ const all=legs.flatMap(l=>l.pts),near=GEO.filter(g=>all.some(p=>Math.hypot(p[0]-g[1],p[1]-g[2])<55)).map(g=>g[0]);
+ const km=Math.round(len*KM),mi=Math.round(len*KM*MI);
+ const html=`<b>${placeName(A)} → ${placeName(B)}</b><br>≈ <b>${km} км</b> = <b>${mi} миль</b> (по условной дороге; 100 ед. карты ≈ 300 км ≈ 186 миль).<br>Путь: ${seq.join(' → ')}.${states.length?'<br>Через государства: '+states.join(', ')+(sea?' (есть морской участок)':'')+'.':sea?'<br>Есть морской участок.':''}${near.length?'<br>Рядом: '+near.join(', ')+'.':''}`;
+ return{legs,len,html}}
+function badge(x,y,l,r){return `<g><circle cx="${x}" cy="${y}" r="${r}" fill="${l==='А'?'#2f7d32':'#b5361a'}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+r*.38}" text-anchor="middle" font-size="${r*1.1}" font-weight="700" fill="#fff">${l}</text></g>`}
+function lines(legs,f){return legs.map(l=>{const p=l.pts.map(f).map(q=>f1(q[0])+','+f1(q[1])).join(' ');return `<polyline points="${p}" fill="none" stroke="#4a2410" stroke-opacity=".55" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><polyline class="rt" points="${p}"/>`}).join('')}
+function drawRoute(){const w=$('#wrt');if(!w)return;const ends=[['А',RS.from],['Б',RS.to]];let t='';
+ if(ROUTE)t+=lines(ROUTE.legs,p=>p);
+ ends.forEach(([l,e])=>{if(e){const q=placeOf(e.cid,e.k);t+=badge(q.x,q.y,l,9)}});w.innerHTML=t;
+ if(IN){let u='';if(ROUTE)u+=lines(ROUTE.legs.filter(l=>l.cid===IN.c.id),IN.T.f);
+  ends.forEach(([l,e])=>{if(e&&e.cid===IN.c.id){const q=placeOf(e.cid,e.k),p=IN.T.f([q.x,q.y]);u+=badge(p[0],p[1]-22,l,12)}});IN.rt.innerHTML=u}}
+function chip(el,l,e){el.className='chip'+(e?' set':'');el.title=e?'Нажмите, чтобы сбросить':'';el.innerHTML='<b>'+l+'</b> '+(e?placeName(e)+' ✕':(l==='А'?'Откуда: не выбрано':'Куда: не выбрано'))}
+function refresh(){chip(chipF,'А',RS.from);chip(chipT,'Б',RS.to);ROUTE=null;
+ if(RS.from&&RS.to){if(RS.from.cid===RS.to.cid&&RS.from.k===RS.to.k)rres.textContent='Начало и конец совпадают — выберите разные города.';else{ROUTE=computeRoute();rres.innerHTML=ROUTE.html}}
+ else rres.innerHTML=!RS.from&&!RS.to?'Выберите города кнопками А (откуда) и Б (куда) в списках городов — выбор сохраняется при переходе между картами.':'Теперь выберите '+(RS.from?'конечный город (Б).':'начальный город (А).');
+ drawRoute()}
+function clearRoute(){RS={from:null,to:null};pickFirst=null;refresh()}
+function pickSet(cid,k){if(!pickFirst){RS.from={cid,k};RS.to=null;pickFirst=true}else{RS.to={cid,k};pickFirst=null}refresh()}
+const ab=(cid,k)=>`<button class="mini" data-act="setfrom" data-c="${cid}" data-k="${k}" title="Маршрут отсюда">А</button><button class="mini" data-act="setto" data-c="${cid}" data-k="${k}" title="Маршрут сюда">Б</button>`;
+/* ---------- внутренние карты ---------- */
+const IW=800,IH=560;
+const TH={
+ valden(x){const{g,r}=x;x.sc(46,16).forEach(p=>g.push(mtn(p[0],p[1],7+r()*7,'#a8a490')));x.river([[.7,0],[.6,.3],[.7,.55],[.55,.8],[.6,1.05]]);x.sc(4,70).forEach(p=>g.push(quarry(p[0],p[1])));x.sc(5,70).forEach(p=>g.push(fort(p[0],p[1])));x.sc(22,28).forEach(p=>g.push(pine(p[0],p[1],3,'#6f8a5c')))},
+ serena(x){const{g,r,bb}=x;const R=()=>[bb[0]+r()*(bb[2]-bb[0]),bb[1]+r()*(bb[3]-bb[1])];for(let i=0;i<14;i++){const a=R(),b=R(),m=[(a[0]+b[0])/2+(r()-.5)*140,(a[1]+b[1])/2+(r()-.5)*140];const d=`M${a} Q${m} ${b}`;g.push(`<path d="${d}" fill="none" stroke="#7aa7ae" stroke-width="11" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#b9dade" stroke-width="7.5" stroke-linecap="round"/>`)}
+  x.pl.forEach(q=>x.post.push(`<path d="M${q.p[0]-16},${q.p[1]+9}h32M${q.p[0]-12},${q.p[1]+9}v7M${q.p[0]},${q.p[1]+9}v7M${q.p[0]+12},${q.p[1]+9}v7" stroke="#6b4f33" stroke-width="2" fill="none"/>`));x.so(12,48).forEach(p=>x.post.push(boat(p[0],p[1])))},
+ meridia(x){const{g,r}=x;x.river([[.1,.4],[.4,.5],[.6,.45],[.9,.6]]);x.sc(12,36).forEach(p=>g.push(factory(p[0],p[1])));x.sc(5,64).forEach(p=>g.push(gear(p[0],p[1],12+r()*6)));const q=x.pl[2].p;for(let i=0;i<16;i++)g.push(`<rect x="${q[0]-40+(i%4)*20}" y="${q[1]+14+Math.floor(i/4)*14}" width="14" height="9" fill="#a8947a" stroke="#6d5b46" stroke-width=".7"/>`)},
+ brum(x){const{g,r}=x;[34,22,12].forEach((w,i)=>x.pre.push(`<path d="${x.ringsD}" fill="none" stroke="#7fb0b8" stroke-opacity="${.22+i*.12}" stroke-width="${w}" stroke-linejoin="round"/>`));
+  const R=x.rings[0],c=x.cen;for(let k=0;k<6;k++){const p=R[Math.floor((k+.5)/6*R.length)],dx=p[0]-c[0],dy=p[1]-c[1],L=Math.hypot(dx,dy)||1;x.post.push(lighthouse(p[0],p[1]));const q=[p[0]+dx/L*16,p[1]+dy/L*16],s=[p[0]+dx/L*48,p[1]+dy/L*48];x.post.push(`<polygon points="${q[0]-6},${q[1]+4} ${q[0]},${q[1]-5} ${q[0]+7},${q[1]+4}" fill="#8f958c" stroke="#4b5048"/>`+boat(s[0],s[1]))}
+  x.river([[.3,.3],[.4,.55],[.35,.8]]);x.sc(30,22).forEach(p=>g.push(pine(p[0],p[1],3,'#6f8f66')))},
+ tal(x){const{g,r}=x;x.river([[.25,0],[.3,.35],[.2,.6],[.35,.8],[.3,1.05]]);x.sc(160,10).forEach(p=>g.push(pine(p[0],p[1],3.5+r()*2,r()>.5?'#4f7d43':'#3f6e38')));const q=x.pl[1].p;for(let i=0;i<7;i++)g.push(`<ellipse cx="${q[0]}" cy="${q[1]}" rx="${22+i*9}" ry="${12+i*5}" fill="none" stroke="#6f9a4d" stroke-width="2.2" opacity=".85"/>`);x.lake(.3,.22,26,14)},
+ synder(x){const{g,r}=x;x.sc(5,80).forEach(p=>{const rx=28+r()*34,ry=14+r()*16,a=r()*60-30;g.push(`<ellipse cx="${p[0]}" cy="${p[1]}" rx="${rx}" ry="${ry}" fill="#c9482a" opacity=".78" transform="rotate(${a} ${p[0]} ${p[1]})"/><ellipse cx="${p[0]}" cy="${p[1]}" rx="${rx*.6}" ry="${ry*.55}" fill="#f2a03d" opacity=".8" transform="rotate(${a} ${p[0]} ${p[1]})"/>`)});
+  x.sc(7,40).forEach(p=>g.push(`<path d="M${p[0]},${p[1]}l${(r()-.5)*40},${(r()-.5)*40}l${(r()-.5)*30},${(r()-.5)*30}" stroke="#7a2c18" stroke-width="2" fill="none"/>`));
+  x.sc(3,120).forEach(p=>x.post.push(`<g transform="translate(${p[0]},${p[1]})"><path d="M-24,16L-7,-14L7,-14L24,16Z" fill="#6e4a3b" stroke="#3d281e"/><path d="M-7,-14L0,-7L7,-14Z" fill="#e0602b"/><circle cx="3" cy="-22" r="5" fill="rgba(80,80,80,.35)"/><circle cx="8" cy="-31" r="6" fill="rgba(80,80,80,.25)"/></g>`));
+  x.sc(10,34).forEach(p=>g.push(`<circle cx="${p[0]}" cy="${p[1]}" r="${6+r()*4}" fill="#8fd3d6" stroke="#fff" stroke-width="1.5"/><path d="M${p[0]},${p[1]-8}q-4,-6 0,-10t0,-10" stroke="#fff" fill="none" opacity=".8"/>`))},
+ eiri(x){const{g,r,bb}=x;x.cen&&[1,2,3,4].forEach(i=>x.pre2.push(`<path d="${x.rings.map(rg=>ringPath(rg.map(p=>[p[0]+(x.cen[0]-p[0])*i*.15,p[1]+(x.cen[1]-p[1])*i*.15]))).join('')}" fill="none" stroke="rgba(120,110,80,.4)" stroke-width="1.2"/>`));
+  for(let i=0;i<7;i++)x.pre.push(`<ellipse cx="${bb[0]+r()*(bb[2]-bb[0])}" cy="${bb[1]-30+r()*(bb[3]-bb[1]+60)}" rx="${30+r()*30}" ry="${9+r()*6}" fill="#fff" opacity=".6"/>`);
+  const isl=x.so(8,60);isl.forEach(p=>{const rx=22+r()*14;x.post.push(`<ellipse cx="${p[0]}" cy="${p[1]+46}" rx="${rx}" ry="5" fill="rgba(0,0,0,.12)"/><path d="M${p[0]-rx},${p[1]}L${p[0]},${p[1]+rx*.9}L${p[0]+rx},${p[1]}Z" fill="#8c7355"/><ellipse cx="${p[0]}" cy="${p[1]}" rx="${rx}" ry="9" fill="#9fc08a" stroke="#5f7a4c"/>`)});
+  const nodes=[...isl,...x.pl.map(q=>q.p)];nodes.slice(0,6).forEach((p,i)=>{const n=nodes[i+1+((i*3)%3)]||nodes[0];x.post.push(`<path d="M${p[0]},${p[1]}L${n[0]},${n[1]}" stroke="#4a4a4a" stroke-width="1" stroke-dasharray="3 4" fill="none"/>`)});
+  x.sc(14,30).forEach(p=>g.push(mtn(p[0],p[1],7+r()*4,'#bcc1ac')))},
+ durn(x){const{g,r}=x;[[.5,.5,60,28],[.25,.3,34,18],[.75,.7,40,20]].forEach(q=>x.lake(q[0],q[1],q[2],q[3],1));x.sc(8,50).forEach(p=>g.push(`<circle cx="${p[0]}" cy="${p[1]}" r="${12+r()*8}" fill="#74645a" stroke="#a89886" stroke-dasharray="3 3"/>`));
+  const P=x.sc(8,60);P.forEach((p,i)=>{const n=P[(i+2)%P.length];g.push(`<path d="M${p[0]},${p[1]}L${n[0]},${n[1]}" stroke="#2f2620" stroke-width="3" stroke-dasharray="6 4" fill="none"/>`)});
+  x.sc(16,24).forEach(p=>g.push(`<polygon points="${p[0]},${p[1]-8} ${p[0]+4},${p[1]} ${p[0]},${p[1]+8} ${p[0]-4},${p[1]}" fill="${r()>.5?'#7fe0e8':'#d58bd4'}" stroke="#fff" stroke-width=".6"/>`))},
+ lis(x){const{r}=x;x.so(14,40).forEach(p=>x.pre.push(`<ellipse cx="${p[0]}" cy="${p[1]}" rx="${6+r()*8}" ry="${4+r()*4}" fill="#d3dbb4" stroke="#6b6a4a"/>`));x.so(9,60).forEach(p=>x.post.push(boat(p[0],p[1])));
+  x.so(6,80).forEach(p=>x.post.push(`<path d="M${p[0]},${p[1]}c20,-10 40,10 60,0s20,-8 25,-3" stroke="#3f6c80" fill="none" stroke-width="1.4" opacity=".6"/>`));x.sc(20,16).forEach(p=>x.g.push(pine(p[0],p[1],2.6,'#7a9a63')))}
+};
+const BASE={valden:0,serena:0};
+function buildInner(c){
+ const rnd=rng(hash(c.id)),r=()=>rnd();
+ const bb0=bboxOf(c.rings),w=bb0[2]-bb0[0],h=bb0[3]-bb0[1],s=Math.min((IW-120)/w,(IH-120)/h),ox=(IW-w*s)/2-bb0[0]*s,oy=(IH-h*s)/2-bb0[1]*s,T={s,f:p=>[p[0]*s+ox,p[1]*s+oy]};
+ const rings=c.rings.map(rg=>chaikin(rg.map(T.f),2)),ringsD=rings.map(ringPath).join(''),bb=bboxOf(rings),cen=cent(rings.slice().sort((a,b)=>b.length-a.length)[0]);
+ const pl=[...c.cities.map((q,i)=>({...q,p:T.f([q.x,q.y]),cap:i===0,k:i})),...c.extras.map((q,i)=>({...q,p:T.f([q.x,q.y]),k:c.cities.length+i,ex:true}))];
+ const avoid=pl.map(q=>q.p);
+ const x={g:[],pre:[],pre2:[],post:[],rings,ringsD,bb,cen,pl,T,r,
+  sc:(n,m)=>scatter(n,rings,rnd,m,avoid,false),so:(n,m)=>scatter(n,rings,rnd,m,avoid,true,[30,30,IW-30,IH-30]),
+  river:(f)=>{const pts=f.map(q=>[bb[0]+q[0]*(bb[2]-bb[0]),bb[1]+q[1]*(bb[3]-bb[1])]);const d=smooth(pts);x.g.push(`<path d="${d}" fill="none" stroke="#5f98a8" stroke-width="5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#a9d3dc" stroke-width="2.4" stroke-linecap="round"/>`)},
+  lake:(fx,fy,rx,ry,dk)=>{const px=bb[0]+fx*(bb[2]-bb[0]),py=bb[1]+fy*(bb[3]-bb[1]);x.g.push(`<ellipse cx="${px}" cy="${py}" rx="${rx}" ry="${ry}" fill="${dk?'#2f5d78':'#8cc0cc'}" stroke="${dk?'#7fc4dc':'#5f98a8'}" stroke-width="2"/>`)}};
+ TH[c.theme](x);
+ // регионы (диаграмма Вороного по трём городам)
+ const seeds=pl.slice(0,3).map(q=>q.p),tint=c.dark?['#7fa0c8','#c89a7f','#9ac87f']:['#7f9fc8','#c8a07f','#9bc87f'];
+ let reg='';seeds.forEach((sd,i)=>{let poly=[[-60,-60],[IW+60,-60],[IW+60,IH+60],[-60,IH+60]];seeds.forEach((o,j)=>{if(i===j)return;const m=[(sd[0]+o[0])/2,(sd[1]+o[1])/2],n=[o[0]-sd[0],o[1]-sd[1]];const out=[];for(let a=0;a<poly.length;a++){const A=poly[a],B=poly[(a+1)%poly.length],sa=(A[0]-m[0])*n[0]+(A[1]-m[1])*n[1],sb=(B[0]-m[0])*n[0]+(B[1]-m[1])*n[1];if(sa<=0)out.push(A);if((sa<0&&sb>0)||(sa>0&&sb<0)){const t=sa/(sa-sb);out.push([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t])}}poly=out});
+  reg+=`<path d="${ringPath(poly)}" fill="${tint[i]}" fill-opacity=".2" stroke="${c.dark?'#e8d9b8':'#5a3d22'}" stroke-opacity=".7" stroke-width="1.6" stroke-dasharray="8 5"/>`});
+ // дороги
+ const edges=roadGraph(c).edges.map(e=>({...e,pts:e.pts.map(T.f),len:e.len*T.s}));
+ const rst={valden:['#7a5c3a',2,'7 4'],serena:['#8a6a45',4.5,''],meridia:['#4a3d31',3.6,''],brum:['#7a5c3a',2,'7 4'],tal:['#7a5c3a',2,'7 4'],synder:['#6e4a3b',2,'7 4'],eiri:['#3d3d3d',1.6,'10 5'],durn:['#d9bf94',2.6,'5 3'],lis:['#2f5f78',2.2,'2 6']}[c.theme];
+ let roads='';edges.forEach(e=>{const pts=e.pts.join(' ');roads+=`<polyline points="${pts}" fill="none" stroke="${rst[0]}" stroke-width="${e.thin?rst[1]*.6:rst[1]}" ${rst[2]?`stroke-dasharray="${rst[2]}"`:''} stroke-linecap="round" stroke-linejoin="round"/>`;
+  if(c.theme==='serena')roads+=`<polyline points="${pts}" fill="none" stroke="#e8d6ac" stroke-width="1.5" stroke-dasharray="3 3"/>`;if(c.theme==='meridia')roads+=`<polyline points="${pts}" fill="none" stroke="#e9dcc0" stroke-width="1.6" stroke-dasharray="6 6"/>`});
+ const dark=c.dark,tc=dark?'#f1e6d2':'#2f261c',hc=dark?'#1c1714':'#f6efd9';
+ let sv=`<defs><clipPath id="ic"><path d="${ringsD}"/></clipPath></defs><rect width="${IW}" height="${IH}" fill="${c.bg}"/>`;
+ if(!dark&&!c.sea)sv+=`<g opacity=".5" stroke="#b9a77d" stroke-width=".6">${Array.from({length:30},(_,i)=>`<path d="M${i*30-200},${IH}L${i*30+200},0"/>`).join('')}</g>`;
+ if(c.sea){let wv='';scatter(60,rings,rnd,46,[],true,[20,20,IW-20,IH-20]).forEach(p=>wv+=`<path d="M${p[0]},${p[1]}q4,-4 8,0t8,0"/>`);sv+=`<g fill="none" stroke="#7fa9b0" stroke-width="1">${wv}</g>`}
+ if(c.sea)sv+=`<path d="${ringsD}" fill="none" stroke="#d3e7e4" stroke-width="22" opacity=".6" stroke-linejoin="round"/>`;
+ sv+=x.pre.join('');
+ sv+=`<path d="${ringsD}" fill="${c.land}" stroke="none"/>`;
+ sv+=`<g clip-path="url(#ic)">${reg}${x.pre2.join('')}${x.g.join('')}</g>`;
+ sv+=`<path d="${ringsD}" fill="none" stroke="${dark?'#e8d9b8':'#4a3a28'}" stroke-width="2.6" stroke-linejoin="round"/>`;
+ sv+=roads+x.post.join('');
+ seeds.forEach((sd,i)=>sv+=`<text class="rg" x="${sd[0]}" y="${sd[1]+34}" fill="${tc}" stroke="${hc}" stroke-width="3" paint-order="stroke">${c.regions[i]}</text>`);
+ let pins='';pl.forEach(q=>{const[px,py]=q.p,left=px>IW-170,extra=!!q.ex;
+  pins+=`<g class="pin" data-p="${q.k}"><title>${q.n}</title><circle class="ring" cx="${px}" cy="${py}" r="${q.cap?13:extra?9:10}"/><circle cx="${px}" cy="${py}" r="16" fill="transparent"/>`+
+  (q.cap?`<polygon class="mk" points="${star(10)}" transform="translate(${px},${py})" fill="#b5361a" stroke="${dark?'#fff':'#3b2f22'}" stroke-width="1.2"/>`:extra?`<rect class="mk" x="${px-4.5}" y="${py-4.5}" width="9" height="9" transform="rotate(45 ${px} ${py})" fill="#e3b341" stroke="${dark?'#fff':'#3b2f22'}" stroke-width="1.1"/>`:`<circle class="mk" cx="${px}" cy="${py}" r="5.5" fill="#fff8e6" stroke="${dark?'#e8d9b8':'#3b2f22'}" stroke-width="2"/>`)+
+  `<text class="ipl" x="${left?px-13:px+13}" y="${py+4}" text-anchor="${left?'end':'start'}" fill="${tc}" stroke="${hc}" ${q.cap?'font-weight="700" font-size="13"':extra?'font-style="italic" font-size="10.5"':''}>${q.n}</text></g>`});
+ sv+=pins;
+ sv+=`<text class="itl" x="24" y="${IH-22}" fill="${tc}" stroke="${hc}" stroke-width="4" paint-order="stroke">${c.name.toUpperCase()}</text>`;
+ sv+=compass(IW-60,70,30,dark?'#f1e6d2':'#3b2f22');
+ const kmPx=100/KM*s;sv+=`<g transform="translate(${IW-30-kmPx},${IH-30})"><rect width="${kmPx}" height="5" fill="${tc}"/><rect x="${kmPx/2}" width="${kmPx/2}" height="5" fill="${hc}" stroke="${tc}" stroke-width=".8"/><text y="-5" font-size="10" fill="${tc}">0</text><text x="${kmPx}" y="-5" font-size="10" fill="${tc}" text-anchor="end">100 км</text></g>`;
+ sv+=`<g id="irt" pointer-events="none"></g><rect x="3" y="3" width="${IW-6}" height="${IH-6}" fill="none" stroke="${dark?'#e8d9b8':'#5b4a36'}" stroke-width="2" pointer-events="none"/>`;
+ return{sv,pl,edges,T};
+}
+function openInner(id,focus){
+ const c=CM[id],b=buildInner(c);mode='inner';sel=id;
+ inner.innerHTML=b.sv;IN={c,pl:b.pl,edges:b.edges,T:b.T,rt:inner.querySelector('#irt'),focus:null};
+ world.style.display='none';inner.style.display='block';$('#bBack').style.display='block';
+ if(!Zi)Zi=zoomer(inner,{x:0,y:0,w:IW,h:IH},innerTap);Zi.reset();
+ pick=false;pickFirst=null;$('#bPick').textContent='Выбор кликами: выкл';$('#bPick').classList.remove('on');
+ setLegend(c);innerPanel();if(focus!=null)showPlace(focus);refresh();
+}
+function setLegend(c){$('#legend').innerHTML=`<b>УСЛОВНЫЕ ОБОЗНАЧЕНИЯ</b>★ столица<br>○ город<br>◆ малая локация<br>— дороги между городами<br>┅ границы регионов<br>${c.legend.join('<br>')}`}
+function innerPanel(){const c=IN.c;panel.innerHTML=`<h2>Карта: ${c.name}</h2><p class="cap">Нажмите на маркер города или места, чтобы увидеть карточку. Построить маршрут можно кнопкой в верхней панели.</p><div id="pcard"></div><h3>Города</h3><div class="lst">${IN.pl.filter(q=>!q.ex).map(q=>`<div class="rw"><button class="grow" data-act="place" data-k="${q.k}">${q.cap?'★ ':''}${q.n}<small>${q.type}</small></button>${ab(IN.c.id,q.k)}</div>`).join('')}</div><h3>Другие места</h3><div class="lst">${IN.pl.filter(q=>q.ex).map(q=>`<div class="rw"><button class="grow" data-act="place" data-k="${q.k}">${q.n}<small>${q.type}</small></button>${ab(IN.c.id,q.k)}</div>`).join('')}</div><h3>Регионы</h3><ul>${c.regions.map(x=>`<li>${x}</li>`).join('')}</ul><button class="btn big" data-act="back">← Назад к большой карте</button>`}
+function showPlace(k){const q=IN.pl[k];inner.querySelectorAll('.pin').forEach(p=>p.classList.toggle('sel',+p.dataset.p===k));panel.querySelectorAll('[data-act=place]').forEach(b=>b.classList.toggle('sel',+b.dataset.k===k));
+ const card=$('#pcard');if(!card)return;
+ card.innerHTML=`<div class="pcard"><span class="badge">${q.type}</span><h2 style="margin:2px 0 6px;font-size:21px">${q.n}</h2><p>${q.d}</p>${q.f?`<h3>Особенности</h3><ul>${q.f.map(z=>`<li>${z}</li>`).join('')}</ul>`:''}${sceneBox(IN.c.theme,q.n,q.n)}<div style="display:flex;gap:6px;margin-top:8px"><button class="btn" style="flex:1" data-act="setfrom" data-c="${IN.c.id}" data-k="${k}">Маршрут отсюда</button><button class="btn" style="flex:1" data-act="setto" data-c="${IN.c.id}" data-k="${k}">Маршрут сюда</button></div></div>`;
+ if(window.innerWidth<=820)panel.scrollTop=0}
+function innerTap(t){const el=t.closest&&t.closest('[data-p]');if(!el)return;const k=+el.dataset.p;
+ if(pick){showPlace(k);pickSet(IN.c.id,k);return}
+ showPlace(k)}
+function backToWorld(){mode='world';inner.style.display='none';world.style.display='block';$('#bBack').style.display='none';IN=null;pick=false;pickFirst=null;$('#bPick').textContent='Выбор кликами: выкл';$('#bPick').classList.remove('on');setWorldLegend();Zw.reset();if(sel)selectCountry(sel);else welcome();refresh()}
+function setWorldLegend(){$('#legend').innerHTML=`<b>ЛЕГЕНДА</b>★ столица<br>○ город<br>▲ горы · ▲ зелёные — леса<br>≈ реки · ● озёра<br>▬ границы государств<br>┅ красный пунктир — маршрут<br><i>1 щелчок — описание,<br>2 щелчка — карта городов</i>`}
+/* ---------- события ---------- */
+panel.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(a==='sel')selectCountry(b.dataset.c);else if(a==='open')openInner(b.dataset.c);else if(a==='city')openInner(b.dataset.c,+b.dataset.i);
+ else if(a==='place')showPlace(+b.dataset.k);else if(a==='back')backToWorld();else if(a==='setfrom'){RS.from={cid:b.dataset.c,k:+b.dataset.k};pickFirst=null;refresh()}else if(a==='setto'){RS.to={cid:b.dataset.c,k:+b.dataset.k};pickFirst=null;refresh()}});
+$('#bBack').onclick=backToWorld;
+chipF.onclick=()=>{RS.from=null;pickFirst=null;refresh()};chipT.onclick=()=>{RS.to=null;pickFirst=null;refresh()};$('#bSwap').onclick=()=>{const a=RS.from;RS.from=RS.to;RS.to=a;refresh()};
+$('#bClr').onclick=()=>{clearRoute();pickFirst=null};
+$('#bPick').onclick=()=>{pick=!pick;pickFirst=null;const b=$('#bPick');b.textContent='Выбор кликами: '+(pick?'вкл':'выкл');b.classList.toggle('on',pick);if(pick)rres.textContent='Нажмите на начальную, затем на конечную '+(mode==='world'?'страну.':'точку.')};
+$('#bLegend').onclick=()=>{const l=$('#legend');l.style.display=l.style.display==='block'?'none':'block'};
+$('#zIn').onclick=()=>(mode==='world'?Zw:Zi).zoom(1.4);
+$('#zOut').onclick=()=>(mode==='world'?Zw:Zi).zoom(1/1.4);
+$('#zRs').onclick=()=>(mode==='world'?Zw:Zi).reset();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mode==='inner')backToWorld()});
+/* ---------- запуск ---------- */
+buildWorld();Zw=zoomer(world,{x:0,y:0,w:1000,h:700},worldTap);
+setWorldLegend();welcome();refresh();$('#legend').style.display=window.innerWidth>820?'block':'none';
+</script>
+</body>
+</html>
